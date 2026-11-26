@@ -3,9 +3,9 @@
   "shard": "wx-demos-08",
   "leadId": 15,
   "fileCount": 699,
-  "fingerprint": "80f5357be9a4e185b8331b84aa7cffd88fac46e547b38b595ed82c2ab0d0b6e7",
-  "deployedAt": "2026-11-26T20:26:52.800Z",
-  "deploymentUrl": "https://a8bc1295.wx-demos-08.pages.dev",
+  "fingerprint": "1d1d6915525492e7cfed2d2ff4d1fcab7cdee3f8928ca2e9cb4adb0cef4b058c",
+  "deployedAt": "2026-11-26T20:56:53.309Z",
+  "deploymentUrl": "https://7cd3bc09.wx-demos-08.pages.dev",
   "files": {
     "/gonzalezorfebre/_astro/About.astro_astro_type_script_index_0_lang.Cq83uDIH.js": "27a272bfd4c5275edc0c258932e78ff9",
     "/gonzalezorfebre/_astro/AboutInkRead.astro_astro_type_script_index_0_lang.BH9LekGi.js": "97dbc0cba98206c5fb496d19828f16d3",
@@ -443,9 +443,9 @@
     "/gonzalezorfebre/_astro/words.DyGOmjMY.js": "ea355a796a7d23cd7d3a5bf1de636b5a",
     "/gonzalezorfebre/_astro/yacht-intro.DOBE_UhR.webp": "22e5e1aea237f5fa8abc535b5e01bdc2",
     "/gonzalezorfebre/_astro/yacht-parts.D1uYcqwI.webp": "9bcd51eb439aeb285bce8ec60b0ccd8a",
-    "/gonzalezorfebre/contactos/index.html": "8cfb1e6b6705b4c18aee60d5c2460c7a",
-    "/gonzalezorfebre/el-artista/index.html": "45a1516b9a6b75f2478520ce172f9a19",
-    "/gonzalezorfebre/galeria-1/index.html": "04586977326a16864416403b0d8d7416",
+    "/gonzalezorfebre/contactos/index.html": "3db323e0489e42b7d987074d9f680d94",
+    "/gonzalezorfebre/el-artista/index.html": "d1ab2f845b77c15cc3bd09c2b61884cb",
+    "/gonzalezorfebre/galeria-1/index.html": "2535315468e7346db1feb1bec6edcb59",
     "/gonzalezorfebre/img/044150c4a0fc-x4-1020.avif": "0a2c451aded63adc02f48369ebf80de0",
     "/gonzalezorfebre/img/044150c4a0fc-x4-1020.webp": "d88b23acbd3497154fe7e1e1cfd61f2a",
     "/gonzalezorfebre/img/044150c4a0fc-x4-480.avif": "e47723994b2e276e51dcdb34c81f8e74",
@@ -704,7 +704,7 @@
     "/gonzalezorfebre/img/f2a9a11dd7f5-480.webp": "b31315e4f34eaa0e79b972ff4b235ee4",
     "/gonzalezorfebre/img/f2a9a11dd7f5-860.avif": "7b2faa469636c60c0241c768e450d12c",
     "/gonzalezorfebre/img/f2a9a11dd7f5-860.webp": "0d738df050261ae98e4b08e5c7929636",
-    "/gonzalezorfebre/index.html": "c7ead9e91f3a349cb1b460864d4edad5",
-    "/gonzalezorfebre/regalos-exclusivos-y-deco/index.html": "6429c6c808620376f9a0ffb815d74778"
+    "/gonzalezorfebre/index.html": "0ea1fe07cdb8fa651822f949228b0b25",
+    "/gonzalezorfebre/regalos-exclusivos-y-deco/index.html": "80f9633328f5b255dcbedaf8bec7b704"
   }
 }
