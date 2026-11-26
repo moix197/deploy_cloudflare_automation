@@ -3,9 +3,9 @@
   "shard": "wx-demos-10",
   "leadId": 10,
   "fileCount": 662,
-  "fingerprint": "b3bd41d587de1a650b148b8a97286dcea4243d144c67fc936b6a4b2d3ca33e13",
-  "deployedAt": "2026-11-26T20:02:35.688Z",
-  "deploymentUrl": "https://f1c2ec75.wx-demos-10.pages.dev",
+  "fingerprint": "f1bc742ee2ba48e0fbac35147b0f5de4e3ae88bf5f28f3754121028896add03f",
+  "deployedAt": "2026-11-26T20:46:49.876Z",
+  "deploymentUrl": "https://9a929135.wx-demos-10.pages.dev",
   "files": {
     "/artesanias-delta/_astro/About.astro_astro_type_script_index_0_lang.Cq83uDIH.js": "27a272bfd4c5275edc0c258932e78ff9",
     "/artesanias-delta/_astro/AboutInkRead.astro_astro_type_script_index_0_lang.BH9LekGi.js": "97dbc0cba98206c5fb496d19828f16d3",
@@ -659,15 +659,15 @@
     "/artesanias-delta/img/fee6abbcff85-x4-480.webp": "31d5a7ec04b01875dd8957f24833b58f",
     "/artesanias-delta/img/fee6abbcff85-x4-496.avif": "03a1744efcffa425751ffe31f76cffcc",
     "/artesanias-delta/img/fee6abbcff85-x4-496.webp": "4149e9027b343d48841ad6d078ffc529",
-    "/artesanias-delta/index.html": "0cdb1e719f5b18e2c44bc24f6e941d24",
-    "/artesanias-delta/junco-artesanias/index.html": "448850195b54a602b6abb3f4e0112a6f",
-    "/artesanias-delta/mimbre-artesanias/index.html": "2d73f4643890e129b8e3b07672e61366",
-    "/artesanias-delta/mimbre-decorativo/index.html": "27b827adf82c2ed6ec159433ff37dc2f",
-    "/artesanias-delta/mimbre-marcos-espejos/index.html": "5da51b1710c985010cbdcd6fd5d25822",
-    "/artesanias-delta/muebles-en-cania/index.html": "901fe5f759a811110861ca6e7f1e8e21",
-    "/artesanias-delta/muebles-en-mimbre/index.html": "9a23da029f9b7b4e7644b7bb2bf76f1f",
-    "/artesanias-delta/palma-artesanias/index.html": "0e2553651c7513afa74deb0cc4e86544",
-    "/artesanias-delta/pantallas-en-mimbre/index.html": "68c2081de192a36ef6bb4ee4aa68b409",
-    "/artesanias-delta/sillas-banquetas-pino/index.html": "a5c9342af40f43d033c8e0d305b56710"
+    "/artesanias-delta/index.html": "4a167d8a5e8cdf33960dd07f55f5eee3",
+    "/artesanias-delta/junco-artesanias/index.html": "f2d3ebf1865d95e5cbcac1544d322e52",
+    "/artesanias-delta/mimbre-artesanias/index.html": "fc406d35dfb7b8678a4638ac2add680c",
+    "/artesanias-delta/mimbre-decorativo/index.html": "2e69279feac5f6d028b157a2a0d0ea64",
+    "/artesanias-delta/mimbre-marcos-espejos/index.html": "9fe2eb289fa0b2662c2220389f04d9c7",
+    "/artesanias-delta/muebles-en-cania/index.html": "f50afde92e7c3c6c6438009c71ee61dd",
+    "/artesanias-delta/muebles-en-mimbre/index.html": "bcd5db29d2c0c82de0865ac95e070487",
+    "/artesanias-delta/palma-artesanias/index.html": "c7af00d42855a93273dc2e9557e8d724",
+    "/artesanias-delta/pantallas-en-mimbre/index.html": "60d2e28f4fd09d6fb4d23131619653a9",
+    "/artesanias-delta/sillas-banquetas-pino/index.html": "dc800285e78c1bbb9ca83253e7a0ae32"
   }
 }
