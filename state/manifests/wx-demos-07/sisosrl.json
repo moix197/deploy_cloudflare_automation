@@ -3,12 +3,12 @@
   "shard": "wx-demos-07",
   "leadId": 67,
   "fileCount": 58,
-  "fingerprint": "42b2dcb1208cc5462502a3c95a5ad04a998acbc24d59d1652b4455ba684fe6c3",
-  "deployedAt": "2026-12-02T19:28:23.798Z",
-  "deploymentUrl": "https://33366768.wx-demos-07.pages.dev",
+  "fingerprint": "19c096b321fe526b37acdea69eb4963bb9ca17b9291e7918f29fddc834d8cbde",
+  "deployedAt": "2026-12-02T19:29:45.647Z",
+  "deploymentUrl": "https://38833b1c.wx-demos-07.pages.dev",
   "files": {
-    "/sisosrl/content.json": "2cedc4008c3a6acb7a5004a3ca792bfd",
-    "/sisosrl/images.json": "0a0ef7d2e972acd87838ac6fede8eeff",
+    "/sisosrl/content.json": "019f3b1d2dec60e97be73cf4cda5a944",
+    "/sisosrl/images.json": "168d2e86db2f6dc37f94cd5e6c7f5416",
     "/sisosrl/img/0b68886ea0f6-480.avif": "41949df87c8ba59468ebc9bc789ba2c4",
     "/sisosrl/img/0b68886ea0f6-480.webp": "4aedb5bd1a98480255c4e253aa99a17c",
     "/sisosrl/img/0b68886ea0f6-667.avif": "d3e103d5d43eddb91d4ba0a0cba93646",
@@ -63,7 +63,7 @@
     "/sisosrl/img/f89bcdef0be0-480.webp": "2f46088a4c5250aed33f2b9aeb712356",
     "/sisosrl/img/f89bcdef0be0-668.avif": "273c9b61db54ef8d77c08a91a377fbcd",
     "/sisosrl/img/f89bcdef0be0-668.webp": "61c954a99f854e5645b8072ad4bdd0a3",
-    "/sisosrl/index.html": "4e27a266c8bd8d2add863c0b2d27be8a",
+    "/sisosrl/index.html": "5130b6108415fd7129860e3df4eb74df",
     "/sisosrl/theme.json": "d4f66b7b73b2afe3071c1fb90c6f4332"
   }
 }
