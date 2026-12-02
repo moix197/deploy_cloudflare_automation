@@ -13,7 +13,7 @@ routes = [
 DEMO_BASE_DOMAIN = "web-express.com.ar"
 # Real subdomains (non-wildcard DNS names) that must never get the demo 404; www is always included.
 # Add a name here when you add a DNS record for it, then redeploy the Worker.
-PASSTHROUGH_SUBDOMAINS = "www,zmail._domainkey"
+PASSTHROUGH_SUBDOMAINS = "www,zmail._domainkey,lib"
 
 # Secrets (never in this file): VISIT_SALT (visit tracking off without it) and
 # OWNER_LINK_SECRET (owner link off without it). See README "Routing Worker".
