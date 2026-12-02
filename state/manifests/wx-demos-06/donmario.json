@@ -3,14 +3,14 @@
   "shard": "wx-demos-06",
   "leadId": 4,
   "fileCount": 36,
-  "fingerprint": "3242073eaaf8f373967efd610b868dcb0ca93676a7796e353bf32bd8f8a78f54",
-  "deployedAt": "2026-12-02T19:33:20.884Z",
-  "deploymentUrl": "https://7fd27131.wx-demos-06.pages.dev",
+  "fingerprint": "a60cbc2abf8737d0a01f97731e8a71e8ef5d768590ecf95e39967f50938c134e",
+  "deployedAt": "2026-12-02T19:34:58.557Z",
+  "deploymentUrl": "https://3647d08b.wx-demos-06.pages.dev",
   "files": {
-    "/donmario/carta-online/index.html": "bd9d63e13a7331f59ba533d847880a12",
-    "/donmario/carta-take-away/index.html": "cb9afd5b6019c689a60bedeb635d157a",
-    "/donmario/content.json": "130c2d6091cded962edb43ecd47f5a32",
-    "/donmario/images.json": "0e328b5cac0618efc6c125c9b5cd7c8b",
+    "/donmario/carta-online/index.html": "70407e0a29c148db8d789425f656ede8",
+    "/donmario/carta-take-away/index.html": "b141a1065d4f59c8d75a95b04b993da9",
+    "/donmario/content.json": "adbfabe34ebec579cced3cb1dcf74c32",
+    "/donmario/images.json": "7a7b0da3053c5bb06a43f3c017b9e6b4",
     "/donmario/img/1850647ad1d5-470.avif": "430931c3f9508917a5ebf79b83bc5169",
     "/donmario/img/1850647ad1d5-470.webp": "dd39534914118552d02be13b04eb13ef",
     "/donmario/img/273fa56ca0df-480.avif": "ce45dfb5dad76f4098e0510361dba176",
@@ -41,7 +41,7 @@
     "/donmario/img/f464884be391-960.webp": "a73840bd3340df72b929dce14631b9c8",
     "/donmario/img/f464884be391-975.avif": "d2bf102a406c2b847acd8d0ca646ff10",
     "/donmario/img/f464884be391-975.webp": "b87b2fccb49efd115ac60fb95cb02bbd",
-    "/donmario/index.html": "a92080efed0f23187c9b6d08214afd93",
+    "/donmario/index.html": "f342e31fec7d51436a268ffce1dc4fab",
     "/donmario/theme.json": "1f074393ca495e0caa4b1efdfff23264"
   }
 }
