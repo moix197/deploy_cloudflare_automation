@@ -2,12 +2,12 @@
   "slug": "aguapelodge",
   "shard": "wx-demos-05",
   "leadId": 47,
-  "fileCount": 439,
-  "fingerprint": "0183018cf63d9857c7135ca8aac744b8768de2d3cdd44e6cfac58a4c360eb20e",
-  "deployedAt": "2026-12-03T06:19:41.465Z",
-  "deploymentUrl": "https://8cf01557.wx-demos-05.pages.dev",
+  "fileCount": 438,
+  "fingerprint": "3a18f3b1b5b5fd948a03e5d629fc88352f970de21a794c35612e72be9e8f5c9d",
+  "deployedAt": "2026-12-03T13:52:44.755Z",
+  "deploymentUrl": "https://9d4ed3e0.wx-demos-05.pages.dev",
   "files": {
-    "/aguapelodge/content.json": "89f9311283604bb3c980388d41a0ab85",
+    "/aguapelodge/content.json": "ffcbb2132a15dfe9d167d253bc89eb10",
     "/aguapelodge/el-lodge/habitaciones/index.html": "cd56c79f138191224bcba7ad0463eddb",
     "/aguapelodge/el-lodge/index.html": "0bbf20a40d1e721acc76ae8491b94f48",
     "/aguapelodge/el-lodge/servicios-y-cocina/index.html": "32033ae8e3128532479920813ff1e40a",
@@ -21,7 +21,7 @@
     "/aguapelodge/experiencias-outings/index.html": "e09486730454c7892b92a60ba3af7b84",
     "/aguapelodge/experiencias-outings/salidas-en-lancha/index.html": "ed4d7b3a4e37bf2b1739a706f4185925",
     "/aguapelodge/fotos/index.html": "622e37e5c76819abb052e9f5210175a0",
-    "/aguapelodge/images.json": "19965b9048f651f6bdcd4fbfcdef0a44",
+    "/aguapelodge/images.json": "bb9027bbba5163d01efe34850b512850",
     "/aguapelodge/img/0016edf48e52-480.avif": "345403942ba036db488f2bd8e578a9fa",
     "/aguapelodge/img/0016edf48e52-480.webp": "a963ad41e45ca27edfc15f5f76efd8e2",
     "/aguapelodge/img/0016edf48e52-700.avif": "5303b8497986471924452e4cee948ab4",
@@ -444,7 +444,6 @@
     "/aguapelodge/premios/index.html": "503fce695020235ad483354bf4f78719",
     "/aguapelodge/prensa/index.html": "bfe347d7beb02a940fe8cb4f5c8de790",
     "/aguapelodge/theme.json": "78f8c3f3807b4d34eb0f800c3f5c03c1",
-    "/aguapelodge/ubicacion/index.html": "bb9c66c6149d36228dca7897e78b3822",
-    "/aguapelodge/videos/index.html": "0fd993e11d8ca790cb571dcda006ed5e"
+    "/aguapelodge/ubicacion/index.html": "bb9c66c6149d36228dca7897e78b3822"
   }
 }
