@@ -3,12 +3,12 @@
   "shard": "wx-demos-07",
   "leadId": 77,
   "fileCount": 114,
-  "fingerprint": "612f88d35ba558600fa9abd208f9048d607c430c84d6daa4ed0da7d25b463357",
-  "deployedAt": "2026-12-02T20:16:39.924Z",
-  "deploymentUrl": "https://cf582234.wx-demos-07.pages.dev",
+  "fingerprint": "46b555c6de4e7a80c362dda1fc3e6e4cebadb345fc81761d8afc70bd7a9335b8",
+  "deployedAt": "2026-12-03T19:14:03.822Z",
+  "deploymentUrl": "https://a767443e.wx-demos-07.pages.dev",
   "files": {
-    "/luciopizzaypasta/content.json": "e884d1c63f18e4482cc9ff5f177add5c",
-    "/luciopizzaypasta/images.json": "7fc98d9d7aeff86536fecbc068bbacda",
+    "/luciopizzaypasta/content.json": "d332fbba5af503a41c7a884995da7a1e",
+    "/luciopizzaypasta/images.json": "8c4b7f577d962f0ccbc25478075d2e58",
     "/luciopizzaypasta/img/1137c4b8a147-480.avif": "39acf35ddb2919b7d0a67703d9646726",
     "/luciopizzaypasta/img/1137c4b8a147-480.webp": "510c5acca74ef16a2af1c9a26cae266a",
     "/luciopizzaypasta/img/1137c4b8a147-890.avif": "a5b9751e0968ab2e8f7ae33d252fad02",
@@ -119,7 +119,7 @@
     "/luciopizzaypasta/img/ebf8798a7bd8-480.webp": "9b6997f36e6e04176366214aed177b76",
     "/luciopizzaypasta/img/ebf8798a7bd8-890.avif": "24664050973e922076db6caf873cfe2a",
     "/luciopizzaypasta/img/ebf8798a7bd8-890.webp": "dbfdd2373f9a19ea52b7d87b1f8b866d",
-    "/luciopizzaypasta/index.html": "28867fd346bcdd76cfda76e12edcab46",
+    "/luciopizzaypasta/index.html": "c50f93c26d15650b10e8ee6770b4d3a2",
     "/luciopizzaypasta/theme.json": "dee9851543ee5728bc0f4cd7f59b0ec1"
   }
 }
