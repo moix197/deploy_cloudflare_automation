@@ -3,15 +3,15 @@
   "shard": "wx-demos-04",
   "leadId": 28,
   "fileCount": 237,
-  "fingerprint": "3a62484811a21d72c1517867252f69ba6b2937ea27573fa98c954a252962cb9c",
-  "deployedAt": "2026-12-03T06:34:06.462Z",
-  "deploymentUrl": "https://84f17a01.wx-demos-04.pages.dev",
+  "fingerprint": "23cd496215a59ded73418fb8265e171a4d0accaa4e314d99cb318f2700b85a91",
+  "deployedAt": "2026-12-04T04:15:37.273Z",
+  "deploymentUrl": "https://0acdc515.wx-demos-04.pages.dev",
   "files": {
     "/moledoraspirro/carro-1300/index.html": "97584a12110273bd25e20185b31d3b07",
     "/moledoraspirro/content.json": "e9caba2ce0289c67863a2664b11b1f02",
     "/moledoraspirro/empresa/index.html": "5c8cd05321f7183a620ba9ccc25169dd",
     "/moledoraspirro/equipos-especiales/index.html": "ab717b2665b548d2a12854677ba0aa4c",
-    "/moledoraspirro/images.json": "2bc6b51ab593ef3bdadfe0c1040eeb57",
+    "/moledoraspirro/images.json": "4ff2c4e567cbaffcb17cede1b4aa0cb6",
     "/moledoraspirro/img/04c356cab982-480.avif": "28aacc8b3fd74d8c5fb66cc9f43277d9",
     "/moledoraspirro/img/04c356cab982-480.webp": "ef2fdebdabe11add5409fb864805abad",
     "/moledoraspirro/img/04c356cab982-737.avif": "7aeb52bbaadd054608df6f9683fbbbc9",
@@ -243,6 +243,6 @@
     "/moledoraspirro/moledoras/index.html": "0b6d9ce9b1a991d5a7c79015f85f94ab",
     "/moledoraspirro/planta-jp-2000/index.html": "8a5e5519f849fde8f82466a2f97cdabb",
     "/moledoraspirro/quebradoras/index.html": "4f95e5ef05c3d0972ce42afa221ef53c",
-    "/moledoraspirro/theme.json": "b1534e4460ab78e0d50f6a498a7d328a"
+    "/moledoraspirro/theme.json": "9e741804855c6c20c9e5ca66d44cc99f"
   }
 }
