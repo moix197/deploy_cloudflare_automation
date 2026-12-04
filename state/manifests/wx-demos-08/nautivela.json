@@ -3,15 +3,15 @@
   "shard": "wx-demos-08",
   "leadId": 43,
   "fileCount": 72,
-  "fingerprint": "977580e0af9ceef60340bada671b50191ae9cbb2396dd60b9b4cb285f69ee4d6",
-  "deployedAt": "2026-12-03T02:56:41.007Z",
-  "deploymentUrl": "https://f8ee9b63.wx-demos-08.pages.dev",
+  "fingerprint": "c16224ddab1b4c25780b5dbb3bc81ee87f0bcf532eb5914ae51de92016220671",
+  "deployedAt": "2026-12-04T04:15:17.816Z",
+  "deploymentUrl": "https://2f896842.wx-demos-08.pages.dev",
   "files": {
     "/nautivela/carpinteria-naval/index.html": "edfa38e1b84493d2618378ff1332db90",
     "/nautivela/clinicas-de-navegacion/index.html": "31f7452738266f3937e3d69b657aa216",
     "/nautivela/construccion-reparaciones-navales/index.html": "7612b45fd7c59ff1da0f0be93e82c245",
     "/nautivela/content.json": "b17a21fe106baf510d232b29e76166de",
-    "/nautivela/images.json": "66a75bd5a048f847094d4f7f38379284",
+    "/nautivela/images.json": "d2a3c826b2e46bdca6c840be0b4d7d75",
     "/nautivela/img/11dc2624d11a-270.avif": "1d006391988857e9a9c12785ccb505c3",
     "/nautivela/img/11dc2624d11a-270.webp": "cb7a8cfd18beb833e7c50ba561b5cd80",
     "/nautivela/img/2acb9f040fbd-190.avif": "b5842f29a522ff778b798be5944c7989",
@@ -78,6 +78,6 @@
     "/nautivela/pintura-embarcaciones/index.html": "2a5c599f34a1abe0d05558b55beceb12",
     "/nautivela/servicios/calidad-y-seguimiento-de-obra/index.html": "bf14a82250a6780261edcf4731e29f66",
     "/nautivela/servicios/index.html": "ed4c9b10ff8b01f15723552372d50ad7",
-    "/nautivela/theme.json": "9729d7fd43c54ecc35dcf1b6908cab73"
+    "/nautivela/theme.json": "a73bfbcbbb139d020bae3d49e2a45c7f"
   }
 }
