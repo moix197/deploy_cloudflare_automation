@@ -3,9 +3,9 @@
   "shard": "wx-demos-06",
   "leadId": 4,
   "fileCount": 36,
-  "fingerprint": "fb0fe394cb8a65e1e1215ba8d7766dbe9144527bdd09d6a7f4abed6e52389f9d",
-  "deployedAt": "2026-12-04T02:18:40.144Z",
-  "deploymentUrl": "https://39690002.wx-demos-06.pages.dev",
+  "fingerprint": "589d1c7c42669964eed2b6129b26a93bd213d6f2cd443b01b65a29d62cd7ab32",
+  "deployedAt": "2026-12-04T04:13:06.688Z",
+  "deploymentUrl": "https://77cd3932.wx-demos-06.pages.dev",
   "files": {
     "/donmario/carta-online/index.html": "70407e0a29c148db8d789425f656ede8",
     "/donmario/carta-take-away/index.html": "b141a1065d4f59c8d75a95b04b993da9",
@@ -42,6 +42,6 @@
     "/donmario/img/f464884be391-975.avif": "d2bf102a406c2b847acd8d0ca646ff10",
     "/donmario/img/f464884be391-975.webp": "b87b2fccb49efd115ac60fb95cb02bbd",
     "/donmario/index.html": "f342e31fec7d51436a268ffce1dc4fab",
-    "/donmario/theme.json": "fffb66e57fac0130c05797c292309ce0"
+    "/donmario/theme.json": "04ccf73c49fd3f2775f64babbb07301c"
   }
 }
