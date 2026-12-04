@@ -3,16 +3,16 @@
   "shard": "wx-demos-02",
   "leadId": 334,
   "fileCount": 96,
-  "fingerprint": "fd9ac4d8ec42605c5ad2f010db8755330670e2c9b4121ea6e642a062f169aa2e",
-  "deployedAt": "2026-12-02T21:11:31.498Z",
-  "deploymentUrl": "https://0beb2c67.wx-demos-02.pages.dev",
+  "fingerprint": "5ba7ba1602d1015bfa56e021770157d1738927a004ccc6687cfa125703fa64de",
+  "deployedAt": "2026-12-04T04:13:22.919Z",
+  "deploymentUrl": "https://2624b4dd.wx-demos-02.pages.dev",
   "files": {
     "/habanahotel/assets/cc71df84-CUPON-1.pdf": "398093c4b7d82ea780df3c14293ffe23",
     "/habanahotel/contacto/index.html": "a9978f51d4f265301ab6af6a3af48433",
     "/habanahotel/content.json": "334c476170d35549acbbe7e75ce58025",
     "/habanahotel/faq/index.html": "a00120fa2b65edce73d2b26ee62f60fb",
     "/habanahotel/habitaciones/index.html": "fe6a041555e26f6fa4d112a9d732de83",
-    "/habanahotel/images.json": "a27d368e79a7b8f677af7fed64a6de2d",
+    "/habanahotel/images.json": "0e5adc6f897bd891077bacdbf38d97f0",
     "/habanahotel/img/15c2cc9f48bf-480.avif": "105e9c5608a261b1dff216e4035ee266",
     "/habanahotel/img/15c2cc9f48bf-480.webp": "1bf6edf5009aea70d89e46761e677297",
     "/habanahotel/img/15c2cc9f48bf-960.avif": "d2fbc5bc73e45d4c55d0af65a4034ce6",
@@ -102,6 +102,6 @@
     "/habanahotel/index.html": "af429bd0fc1c361f8f118ae4719cfaec",
     "/habanahotel/servicios/index.html": "e3401a764e4991e5f5fdcdc8cccf0678",
     "/habanahotel/tarifas/index.html": "0714c6168f672e62e2364584ba6c6fcc",
-    "/habanahotel/theme.json": "103fd4e76a3b0ab6909d5df9cd28166c"
+    "/habanahotel/theme.json": "80fdc2cfeb761c661accb0869cf58ff9"
   }
 }
