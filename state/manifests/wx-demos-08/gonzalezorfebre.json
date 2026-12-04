@@ -3,15 +3,15 @@
   "shard": "wx-demos-08",
   "leadId": 15,
   "fileCount": 266,
-  "fingerprint": "6d9160a42c92e4549294a88e6c9c35594afb7b8c5720ec30b5c897a436ae6126",
-  "deployedAt": "2026-12-03T02:01:17.790Z",
-  "deploymentUrl": "https://ee4cc726.wx-demos-08.pages.dev",
+  "fingerprint": "032c951db5994249e410a0aa80712d0f71cb51fe6190ec77b682b1af405b8a46",
+  "deployedAt": "2026-12-04T02:23:12.606Z",
+  "deploymentUrl": "https://788dc8a6.wx-demos-08.pages.dev",
   "files": {
     "/gonzalezorfebre/contactos/index.html": "7ccc9991ba957e38fbd8ebffd9ce5ad9",
     "/gonzalezorfebre/content.json": "8938909fefa03a6e930f27aa46cc6671",
     "/gonzalezorfebre/el-artista/index.html": "110908093b4e423311312397e2977447",
     "/gonzalezorfebre/galeria-1/index.html": "6dc260db35345564d26eb1880680dafd",
-    "/gonzalezorfebre/images.json": "2c05b0cad7510a0decb9ea180a6cd8b8",
+    "/gonzalezorfebre/images.json": "89f0828bad426ebd985d9163e050593b",
     "/gonzalezorfebre/img/044150c4a0fc-x4-1020.avif": "3fa844d70faf18f41d04cd0be25c69a1",
     "/gonzalezorfebre/img/044150c4a0fc-x4-1020.webp": "d88b23acbd3497154fe7e1e1cfd61f2a",
     "/gonzalezorfebre/img/044150c4a0fc-x4-480.avif": "8082e211bb329216acd08caebbb175eb",
@@ -272,6 +272,6 @@
     "/gonzalezorfebre/img/f2a9a11dd7f5-860.webp": "0d738df050261ae98e4b08e5c7929636",
     "/gonzalezorfebre/index.html": "08f4970d84b863c37af3f8d03f37cba8",
     "/gonzalezorfebre/regalos-exclusivos-y-deco/index.html": "65f93a30e144c6ef6ea537e47060b20f",
-    "/gonzalezorfebre/theme.json": "e98a58aaf37550331d3c2e03862cd4de"
+    "/gonzalezorfebre/theme.json": "efe5150787a940acee12247df35598db"
   }
 }
