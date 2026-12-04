@@ -3,14 +3,14 @@
   "shard": "wx-demos-10",
   "leadId": 48,
   "fileCount": 50,
-  "fingerprint": "9d9dbefefc2333683a38c62cdf3166c4de7491e7fec268c893907987d324c28d",
-  "deployedAt": "2026-12-03T19:24:52.179Z",
-  "deploymentUrl": "https://97d98b15.wx-demos-10.pages.dev",
+  "fingerprint": "06939e8d949eb6ee99c23aa2caef10ecd456567451381ed444e3502bc3d61d05",
+  "deployedAt": "2026-12-04T04:13:48.348Z",
+  "deploymentUrl": "https://d137467c.wx-demos-10.pages.dev",
   "files": {
     "/neris/contacto/index.html": "203cd1a01863cf78f6356dae0549e89e",
     "/neris/content.json": "87cb983cb521540c9c1db48c9cbf9024",
     "/neris/empresa/index.html": "67c655d077476174cefaf6738dce3f9f",
-    "/neris/images.json": "c93ef8056002293d88d6592b13e7c85b",
+    "/neris/images.json": "330eab83c7d9a784cb933634e7f991b0",
     "/neris/img/14afbe8f6c0f-276.avif": "42c08dbb6e4030458128c0e9a4d13080",
     "/neris/img/14afbe8f6c0f-276.webp": "aeca0f7da1877e81f2f7a0c8e3a53be5",
     "/neris/img/1d3beddcfab9-276.avif": "4389ec69b01b77952688398894c91f35",
@@ -56,6 +56,6 @@
     "/neris/index.html": "e31b3b23324e07116421c6ec4639af72",
     "/neris/productos/index.html": "00034e3793c820aa8011db749e16227f",
     "/neris/servicios/index.html": "1797395bc6fd09ff7fe68ed9c42d3fb2",
-    "/neris/theme.json": "1a34fe8a620c978d5db9ca018388689c"
+    "/neris/theme.json": "37959751942b763fe922df890dad0a5a"
   }
 }
