@@ -3,14 +3,14 @@
   "shard": "wx-demos-04",
   "leadId": 1,
   "fileCount": 252,
-  "fingerprint": "1a62520c26726a4a4041dfb8a2d500f55ca446a91576e51a9fe76448f4139538",
-  "deployedAt": "2026-12-03T02:34:20.139Z",
-  "deploymentUrl": "https://30027804.wx-demos-04.pages.dev",
+  "fingerprint": "b8a2bcc78f04905d2dd51b2631b6dc42b7cdeaf23500ff4764847fe983c69957",
+  "deployedAt": "2026-12-04T02:26:23.905Z",
+  "deploymentUrl": "https://1dad23c3.wx-demos-04.pages.dev",
   "files": {
     "/losvallessalud/consejos/index.html": "6e1d957f471ddda0a61f38f509a85c56",
     "/losvallessalud/content.json": "9ca5656f6810935332ac57bf79c9b0dd",
     "/losvallessalud/galeria/index.html": "021dafc737d771d8b9408d424bdbc9df",
-    "/losvallessalud/images.json": "4f2bc3c7b626f0731ebdf2880d2bb413",
+    "/losvallessalud/images.json": "6b349121d64bf0bf6688e120253def6e",
     "/losvallessalud/img/09a18d9ed96f-480.avif": "a34ac84c353a12ee36c617699c93ab5e",
     "/losvallessalud/img/09a18d9ed96f-480.webp": "be4497bd773a7451c4095c114be4d8b7",
     "/losvallessalud/img/09a18d9ed96f-779.avif": "0bf5d6bd63149a1a7bfef6b2a7b76582",
@@ -258,6 +258,6 @@
     "/losvallessalud/obras-sociales/index.html": "ee48422c1e8213f318733b1389f83217",
     "/losvallessalud/od-marcela-estani/index.html": "4d78ff187d0ca981494a05cc1b824344",
     "/losvallessalud/profesionales/index.html": "5aa5f45f1076e534e2a0955c609450ea",
-    "/losvallessalud/theme.json": "3385f5703ad98aee9ee3c815a0ef4310"
+    "/losvallessalud/theme.json": "e717220173f0d3e52c7a5d6e3e127017"
   }
 }
