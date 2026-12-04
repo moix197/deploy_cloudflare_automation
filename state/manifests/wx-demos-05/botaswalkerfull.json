@@ -3,14 +3,14 @@
   "shard": "wx-demos-05",
   "leadId": 422,
   "fileCount": 75,
-  "fingerprint": "1dd3ab3725680c80ef6e21be162041d0bf70a6c3030405f43a4ae3f2f2091885",
-  "deployedAt": "2026-12-03T03:58:41.366Z",
-  "deploymentUrl": "https://7846c38e.wx-demos-05.pages.dev",
+  "fingerprint": "631a1cd1249746584a44c962676ae6ad928bb3c9424b9b252937db79e8a63b66",
+  "deployedAt": "2026-12-04T02:34:30.045Z",
+  "deploymentUrl": "https://2ea0864d.wx-demos-05.pages.dev",
   "files": {
     "/botaswalkerfull/contacto/index.html": "dd5f98b235b9ed7fa50c843cf018c43f",
     "/botaswalkerfull/content.json": "5d1e2e0dc96df16fabbf1a1c3218ca26",
     "/botaswalkerfull/guia-bota-walker/index.html": "2b9a600e8ee5e5ac0f190fd4e3fea77a",
-    "/botaswalkerfull/images.json": "7b72be27ffe703cf5b1e32b1a07b27ef",
+    "/botaswalkerfull/images.json": "8a7e4d3d516c5dd0bed9b9583959058c",
     "/botaswalkerfull/img/06edf3d9df14-480.avif": "21f9ac25e2cdf7060ffee7933b45cf1a",
     "/botaswalkerfull/img/06edf3d9df14-480.webp": "1fbad23b33b9e80d487381dd245a1258",
     "/botaswalkerfull/img/06edf3d9df14-768.avif": "b7a2c212c257393efce9806d17739456",
@@ -81,6 +81,6 @@
     "/botaswalkerfull/productos/index.html": "6e1481e71df3f3ced1c31a4424146f28",
     "/botaswalkerfull/productos/inmovilizadores/index.html": "6d0a7295f707df3cfe3e866f1c43d124",
     "/botaswalkerfull/productos/terapia-y-cuidado/index.html": "a7289fe09088181a290379e803df8443",
-    "/botaswalkerfull/theme.json": "3af87ca2bc2e8076669688bfb0995626"
+    "/botaswalkerfull/theme.json": "d1a1eb5458f795ba284e822350c8e9ba"
   }
 }
