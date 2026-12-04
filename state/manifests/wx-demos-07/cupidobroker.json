@@ -3,14 +3,14 @@
   "shard": "wx-demos-07",
   "leadId": 140,
   "fileCount": 37,
-  "fingerprint": "6f48da98a549fdb93379318380519fdbe383d1ee171a924e7318103b3add9d06",
-  "deployedAt": "2026-12-02T21:29:28.473Z",
-  "deploymentUrl": "https://66bc5737.wx-demos-07.pages.dev",
+  "fingerprint": "a2eb54ed541b8b01862415ca2e86e66afbbaba9c4e33e31cbc081a72d809e219",
+  "deployedAt": "2026-12-04T02:36:36.842Z",
+  "deploymentUrl": "https://4f71e390.wx-demos-07.pages.dev",
   "files": {
     "/cupidobroker/autos/index.html": "a0123cf4bd3b972aae7e0a539fa254dc",
     "/cupidobroker/contacto-de-cupidobroker/index.html": "ae6aa24604678f0a70efba59693e7661",
     "/cupidobroker/content.json": "ee9c6943f5f89aedd5cf04a85e03079b",
-    "/cupidobroker/images.json": "3e52bb17a0009323b6bbf8f91b938bc5",
+    "/cupidobroker/images.json": "fcd420a6c02f1dd520afdb484f573d72",
     "/cupidobroker/img/6603e0196d06-480.avif": "3d5daba67b2f47dc4889f0ffc80103fd",
     "/cupidobroker/img/6603e0196d06-480.webp": "8d3984f66da17e4b5152f75c9bb41888",
     "/cupidobroker/img/6603e0196d06-769.avif": "a30282b5fdc86453853a9dd65a2c5c66",
@@ -41,7 +41,7 @@
     "/cupidobroker/integral-de-comercio-fabrica-industria/index.html": "4aea585175802b7d53f4976d7df88bee",
     "/cupidobroker/nuestro-respaldo/index.html": "12bf40ceca6df83aee469583713785fa",
     "/cupidobroker/por-que-elegirnos/index.html": "1e88631ddf9af144d5c3fa2924fda38f",
-    "/cupidobroker/theme.json": "b4cce595298ff137c5327352138d41f1",
+    "/cupidobroker/theme.json": "2fe9ca717b7710042c132d1c15963183",
     "/cupidobroker/vida-y-seguros-para-las-personas/index.html": "d53a03ef8fc67b0ba14db44fb9fd8196",
     "/cupidobroker/vivienda-combinado-familiar/index.html": "64c30a1fd4201d9cdd74a0ef4b80a095"
   }
