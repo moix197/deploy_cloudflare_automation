@@ -3,14 +3,14 @@
   "shard": "wx-demos-05",
   "leadId": 398,
   "fileCount": 64,
-  "fingerprint": "e9d7d6c2ca243e6dc0351e8d251df32ae1385ee15875326f9b35313b0b4e7d21",
-  "deployedAt": "2026-12-03T02:16:40.263Z",
-  "deploymentUrl": "https://d19a0d02.wx-demos-05.pages.dev",
+  "fingerprint": "36d87a2a80dc8dd398b033df1227eed2af7c0650bd59149f5ca3baaf97f37bfb",
+  "deployedAt": "2026-12-04T02:20:54.147Z",
+  "deploymentUrl": "https://c205229c.wx-demos-05.pages.dev",
   "files": {
     "/buschi/certificaciones/index.html": "5439810b56f811e0a9a520ee220480dd",
     "/buschi/contacto/index.html": "56c3dd7bd23015280591fdf9ec51160f",
     "/buschi/content.json": "0a1866bbecdea3fa7a3df86eca7c764d",
-    "/buschi/images.json": "2536bccd158b1cef01e1b55fbebe020c",
+    "/buschi/images.json": "ff975638085cf5e68210ac66dd041218",
     "/buschi/img/0b894a4c5a12-254.avif": "322bd8ae9082c4cc7211f231c645c411",
     "/buschi/img/0b894a4c5a12-254.webp": "939704e4e77ba88d3f8781c76c861020",
     "/buschi/img/0f8d4f0b06a6-254.avif": "f639e19c5a6de554e12e0cf2845ccc32",
@@ -70,6 +70,6 @@
     "/buschi/index.html": "9f2fb8b1d5faf9f89ef24dc9357b1e1e",
     "/buschi/productos/index.html": "ba1142862c4e607933d300fe8425fe3d",
     "/buschi/servicios/index.html": "5d0e1167c04e4b1ec0b2919ab1cc8c87",
-    "/buschi/theme.json": "c5f6284deed28cd0ddf1d754a16142ca"
+    "/buschi/theme.json": "86a537a745e8d17d3548bd0f47d15b0c"
   }
 }
