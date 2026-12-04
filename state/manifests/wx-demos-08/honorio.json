@@ -3,9 +3,9 @@
   "shard": "wx-demos-08",
   "leadId": 158,
   "fileCount": 135,
-  "fingerprint": "56b308527c14cd7886569c6d87b36bebb608d86a354f76e6bfa27be7ec431e68",
-  "deployedAt": "2026-12-03T21:15:28.784Z",
-  "deploymentUrl": "https://4bd3fe93.wx-demos-08.pages.dev",
+  "fingerprint": "f1b8ee1964522034448298533eb8c16523607317261d3b50fe6323fc0315d3a3",
+  "deployedAt": "2026-12-04T14:22:53.128Z",
+  "deploymentUrl": "https://b2b4729a.wx-demos-08.pages.dev",
   "files": {
     "/honorio/aire-acondicionado/index.html": "c815641673a644cb2cc7f6e885242c23",
     "/honorio/alarmas/alarma-vc3/index.html": "f263df4c60a1cd60b65aae268cc34088",
@@ -28,7 +28,7 @@
     "/honorio/electricidad/index.html": "146fe8efa9e3e9b51fd53b363715fcc3",
     "/honorio/equipamiento/index.html": "9a11d8299ebfca95b04bda1b604f46b0",
     "/honorio/faros-auxiliares/index.html": "96d6b3e89b3c977003a90178461394d7",
-    "/honorio/images.json": "752236d0feeb663946293383d2f64689",
+    "/honorio/images.json": "ab05f5ad4627a914c6c3e1afae3df28c",
     "/honorio/img/0a232e11d292-320.avif": "869fe89525412f3809ae28ff77baac58",
     "/honorio/img/0a232e11d292-320.webp": "552f9c6785886da75a2d7c09be3682c3",
     "/honorio/img/1710ac126ca8-285.avif": "019277a45701e48eea687f5f55f45c7c",
@@ -140,7 +140,7 @@
     "/honorio/pack-electrico/index.html": "3696232fbdc830289ddab48df93e682c",
     "/honorio/polarizados/index.html": "bcb3bc2cde88d460a12b8a6c3970f997",
     "/honorio/techos/index.html": "0c74418133840853318d90138ad82e17",
-    "/honorio/theme.json": "abc1537c598ae2150adb5d37f4824f90",
+    "/honorio/theme.json": "116792654ab376b8cc0c73f21f96711a",
     "/honorio/ubicacion/index.html": "deac96aaeb906815ec59635499d5cf3d"
   }
 }
