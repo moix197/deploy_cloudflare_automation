@@ -3,13 +3,13 @@
   "shard": "wx-demos-07",
   "leadId": 136,
   "fileCount": 45,
-  "fingerprint": "7be7ca8f93b5a2347d2c2770b8571533f692b141088e17f95742a2304414da10",
-  "deployedAt": "2026-12-03T19:59:19.468Z",
-  "deploymentUrl": "https://5e9b71e4.wx-demos-07.pages.dev",
+  "fingerprint": "e91f37ceb2d316a1b619e9d6ce17cdc75285a76bca33fe8d3b42797250928422",
+  "deployedAt": "2026-12-04T14:21:39.332Z",
+  "deploymentUrl": "https://d6bb2cce.wx-demos-07.pages.dev",
   "files": {
     "/rovelcar/content.json": "989e143e4245f730446ff6e24235db6e",
     "/rovelcar/formas-de-pago/index.html": "92c3cacc196c13c614c3a5711dc64690",
-    "/rovelcar/images.json": "e3dfb09b4917dd79637bc1ff7ebb2c95",
+    "/rovelcar/images.json": "a73b0296688af04d434c5ddbad4cc8af",
     "/rovelcar/img/209dfe24e047-93.avif": "504cfdce4e032e77dddf5617a6d508f2",
     "/rovelcar/img/209dfe24e047-93.webp": "f008309350cf50c43eacb8fdb0ebd225",
     "/rovelcar/img/2b370180fe4f-300.avif": "de78c7f346aaee92c96fbef5afbff3a9",
@@ -51,6 +51,6 @@
     "/rovelcar/servicios/inyeccion-electronica/index.html": "0b33cce2c97b17271b2af79404ae7287",
     "/rovelcar/servicios/mecanica-y-transmision/index.html": "a0f54a13ac8ef3a3b7dc1cfe33a60772",
     "/rovelcar/servicios/tren-delantero-y-amortiguacion/index.html": "aeab260884872587bc8104ee4b502936",
-    "/rovelcar/theme.json": "36220fb9851e4867ab1106d2b389ae49"
+    "/rovelcar/theme.json": "f836a2467dad22e6bfd15b67bc3589b5"
   }
 }
