@@ -3,14 +3,14 @@
   "shard": "wx-demos-06",
   "leadId": 135,
   "fileCount": 28,
-  "fingerprint": "2c031642d70b320b109ea08f9551c2df5f689004564fda10531ba2d657738216",
-  "deployedAt": "2026-12-02T20:31:30.774Z",
-  "deploymentUrl": "https://8959e64e.wx-demos-06.pages.dev",
+  "fingerprint": "0e6f2bf83ea5cb3dabd152720b526ea2173ea0ccbe29bbf79a83535890f07cb3",
+  "deployedAt": "2026-12-04T02:38:25.393Z",
+  "deploymentUrl": "https://a270e8e9.wx-demos-06.pages.dev",
   "files": {
     "/pignataropro/contacto/index.html": "7a38bec59559ef0eeffa1df6b87385e1",
     "/pignataropro/content.json": "eacfb6b6a43e047e8ff2200f8c85c942",
     "/pignataropro/estudio-contable/index.html": "eea86562be1a72c4f56f0159c342c5d9",
-    "/pignataropro/images.json": "476d6e481f697792128dcdd8d78d20c9",
+    "/pignataropro/images.json": "0ae57627014eff0932de00ac3d3022dd",
     "/pignataropro/img/0c9579b05a25-425.avif": "d2318aae335600ca67f335f74450ca56",
     "/pignataropro/img/0c9579b05a25-425.webp": "fbf4f75946c45f11466632c34ac8e554",
     "/pignataropro/img/562050c63e8a-1600.avif": "3ccc21cb0ca2322d23e4c8db3fff1fef",
@@ -34,6 +34,6 @@
     "/pignataropro/index.html": "46d06dd845b8d08ff0967cd029c7bf55",
     "/pignataropro/inmobiliaria/index.html": "5c6c8e19ce7bc8db95b54de32edf5dbe",
     "/pignataropro/quienes-somos/index.html": "6f34943b64c264aa531167d309e5c53a",
-    "/pignataropro/theme.json": "c9db8538cfdc1e3ae5dd9f508c6af6c3"
+    "/pignataropro/theme.json": "647f2a797ca16a07d0eb1addf48d0b6c"
   }
 }
