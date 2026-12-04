@@ -3,9 +3,9 @@
   "shard": "wx-demos-02",
   "leadId": 17,
   "fileCount": 718,
-  "fingerprint": "e499eb77c959d58e4f92ffa1a37eb21562224f410bda36cfbf0fddd14cab6dc5",
-  "deployedAt": "2026-12-03T19:49:26.612Z",
-  "deploymentUrl": "https://30d893f4.wx-demos-02.pages.dev",
+  "fingerprint": "0a329d9957d6a541640f75bb4e477d09e4a12d099e4460118ee0a7d14e94f6c1",
+  "deployedAt": "2026-12-04T14:30:44.476Z",
+  "deploymentUrl": "https://c22f2c84.wx-demos-02.pages.dev",
   "files": {
     "/parrisur/assets/Manual1.pdf": "5cbd8cff939c4c7794d66592c128848a",
     "/parrisur/bajo-mesada-patagonico/index.html": "ea1dcfdacd6dc347d219327ed4451569",
@@ -15,7 +15,7 @@
     "/parrisur/contacto/index.html": "fb0c1da8d592395a167925bcb26b67b6",
     "/parrisur/content.json": "bff1a437b4715d8cd15a82877df4053a",
     "/parrisur/fotos/index.html": "98fe9aa509cc009f5e73239c1623218d",
-    "/parrisur/images.json": "aa83fab842fc598ab493395be9178e89",
+    "/parrisur/images.json": "0341311a37db611dace2f0c48fa7284b",
     "/parrisur/img/0055033c5c2e-1307.avif": "88bc1e90d35ff3200ce54092d90ed9a0",
     "/parrisur/img/0055033c5c2e-1307.webp": "81320fb6e2fe6a42474d8dd44c26147e",
     "/parrisur/img/0055033c5c2e-480.avif": "4983b39272cb22c51c03ae65dd6ffd78",
@@ -724,6 +724,6 @@
     "/parrisur/patagonica/index.html": "9c680337ff12d29125501bfd8019f9bb",
     "/parrisur/productos/index.html": "88da2a6630e3ee9b50f2c7dd5e49bf9c",
     "/parrisur/puerta-combinada-parrilla-fogon/index.html": "051fdb2fd1e30e268d34a13d7e89e402",
-    "/parrisur/theme.json": "0ead1eb619afcbb2dfe068059acb09ec"
+    "/parrisur/theme.json": "b614e8f0d05160dce65a3d0099f09ddb"
   }
 }
