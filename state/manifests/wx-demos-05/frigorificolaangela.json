@@ -3,15 +3,15 @@
   "shard": "wx-demos-05",
   "leadId": 33,
   "fileCount": 205,
-  "fingerprint": "30af860dee8f2db9a2fe83710264b85cc88c24ff7ab44bebaa1375d88ffeded7",
-  "deployedAt": "2026-12-03T18:09:42.885Z",
-  "deploymentUrl": "https://5642b8bf.wx-demos-05.pages.dev",
+  "fingerprint": "2e78d9892c401e5b057b56fe3f3d73e21a4f47499551a907a73da0d4d7c89dc1",
+  "deployedAt": "2026-12-04T03:11:41.974Z",
+  "deploymentUrl": "https://421d7990.wx-demos-05.pages.dev",
   "files": {
     "/frigorificolaangela/contacto/index.html": "7a25a67d13cc6cb2b4d20f2fbe4cd6e9",
     "/frigorificolaangela/content.json": "b10758279cbd890dac98ac178749cc62",
     "/frigorificolaangela/empresa/index.html": "fbcf622964e53b077cadf51e914fcb31",
     "/frigorificolaangela/imagenes/index.html": "d7e94b7f1deb5a665fa6019e0265fe01",
-    "/frigorificolaangela/images.json": "d42c453c4f7a6e1c0f0c39b2c6f9d763",
+    "/frigorificolaangela/images.json": "717a27e64bcf9166f745aa8810c807f9",
     "/frigorificolaangela/img/072b68071a9d-394.avif": "bc7c15566fb2f4b1854fbf48f1214cb7",
     "/frigorificolaangela/img/072b68071a9d-394.webp": "9ae72503f58fb86a35e02a14754e9477",
     "/frigorificolaangela/img/10f83f3f9ad5-299.avif": "6aed22c02f0e7aa698f03e49b864cb5c",
@@ -211,6 +211,6 @@
     "/frigorificolaangela/recetas/pechito-de-cerdo-con-vegetales-grillados/index.html": "a8e440bfb8a0601df1e3630998b643a9",
     "/frigorificolaangela/recetas/rollitos-de-jamon-natural-rellenos/index.html": "ea71af0537ecb6c27a5374b17a51ee84",
     "/frigorificolaangela/recetas/solomillo-en-salsa-de-naranja/index.html": "ee6b0853eea0d9f5ca2395537d7a19dd",
-    "/frigorificolaangela/theme.json": "425e7659cd04625a27176a3784b3e105"
+    "/frigorificolaangela/theme.json": "5ae2899d319cfad9aab87d7f76ad813d"
   }
 }
