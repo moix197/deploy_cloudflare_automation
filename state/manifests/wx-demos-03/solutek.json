@@ -3,13 +3,13 @@
   "shard": "wx-demos-03",
   "leadId": 82,
   "fileCount": 22,
-  "fingerprint": "8a5341e6d54b00b91d8623d1c62e866d4e2b8e3e1843f92f161d55c41f8cda25",
-  "deployedAt": "2026-12-04T02:32:38.587Z",
-  "deploymentUrl": "https://a068c673.wx-demos-03.pages.dev",
+  "fingerprint": "f02b2d88f67a99abc9c95b057fc917adaf7e92ff733995907641bc8a326458c2",
+  "deployedAt": "2026-12-04T04:14:03.412Z",
+  "deploymentUrl": "https://44804520.wx-demos-03.pages.dev",
   "files": {
     "/solutek/contact/index.html": "40353275034e46fb45fa6fe5bb758327",
     "/solutek/content.json": "181c5551018dbb3e1b37f7f8c69554bc",
-    "/solutek/images.json": "9ff76456cd3834a48338ba12c5d182b6",
+    "/solutek/images.json": "d0ab6fcfdf710b1770dd4b7ea830eb59",
     "/solutek/img/1a8ff15fd26b-194.avif": "813fb652899b2ccd1b83c579e8d57be5",
     "/solutek/img/1a8ff15fd26b-194.webp": "eb64b5c4ea9f67eeaa4b0d6da4f3465e",
     "/solutek/img/50f0d3429f76-310.avif": "0edee547934fe5902efa06463d434d41",
@@ -28,6 +28,6 @@
     "/solutek/informacion/index.html": "240690fb471fd71688869041a05e2ae0",
     "/solutek/productos/index.html": "93c0c5ba3b679b539fae659d7af9b9fc",
     "/solutek/servicios/index.html": "608bb885cb129f1c330ab0f316ddcdcc",
-    "/solutek/theme.json": "0928caf9d37008d8382ccc2d43e90a8f"
+    "/solutek/theme.json": "e57655112fcfab05ba9a19435c6b0386"
   }
 }
