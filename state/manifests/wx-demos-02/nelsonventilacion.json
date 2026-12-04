@@ -3,9 +3,9 @@
   "shard": "wx-demos-02",
   "leadId": 178,
   "fileCount": 443,
-  "fingerprint": "7b7a31c9c6b093c29e340db7bc55a1bdc7c9fc5714d8308c72c3241ec119ee74",
-  "deployedAt": "2026-12-03T19:21:03.072Z",
-  "deploymentUrl": "https://cdc49d62.wx-demos-02.pages.dev",
+  "fingerprint": "cf9ab26a2867ff0c7d01f437eb1a1e0d19d0e2df24275441b7e0a27becb5f2b5",
+  "deployedAt": "2026-12-04T14:18:59.640Z",
+  "deploymentUrl": "https://a51c9ce2.wx-demos-02.pages.dev",
   "files": {
     "/nelsonventilacion/assets/05443ed2-curva_de_rendimiento_n25bt.pdf": "77867fd92c7c9f38562c612c4b59dd84",
     "/nelsonventilacion/assets/0a106ca9-clima_256_contaminacion_acustica.pdf": "a5b0ca036ab50b48dd1e86c3b4ed7d95",
@@ -27,7 +27,7 @@
     "/nelsonventilacion/extractores-centrifugos/index.html": "aa8348464033ac48eab487250ff2af55",
     "/nelsonventilacion/extractores-eolicos/index.html": "3ce8210c93dd398e7a5ced915a49aac5",
     "/nelsonventilacion/extractores-para-bano/index.html": "1d1976c4982d3104722998ea1c211abe",
-    "/nelsonventilacion/images.json": "9a44edf3dae7b982ff885db66ada734e",
+    "/nelsonventilacion/images.json": "6d08cfd2b8b4d3c75a10038e9b640d3d",
     "/nelsonventilacion/img/005950223f92-280.avif": "0b2d480bd5e4a63a5edd1aaf2a71da49",
     "/nelsonventilacion/img/005950223f92-280.webp": "77885d7578b27f80dd8f4c4c4b1ffd21",
     "/nelsonventilacion/img/011296134616-266.avif": "d4b18b3067b684b3d2e31582b0d9fc7a",
@@ -448,7 +448,7 @@
     "/nelsonventilacion/indicaciones-tecnicas/index.html": "8e07121e9f6d1029edba66e5f5cdba19",
     "/nelsonventilacion/nuestra-historia/index.html": "b7b12a7be17841d22f5e82d3d86cc517",
     "/nelsonventilacion/rodetes-y-motores/index.html": "b95e0c0de5e2f9935eccc559235344ea",
-    "/nelsonventilacion/theme.json": "97ca22fdb253c2398ba39cc9864c4f0e",
+    "/nelsonventilacion/theme.json": "7dd50064296ab0a81789f3466244297b",
     "/nelsonventilacion/ventilacion-y-salud/index.html": "423791c45de4b72ba6f3143a2416fc38"
   }
 }
