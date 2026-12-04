@@ -3,15 +3,15 @@
   "shard": "wx-demos-07",
   "leadId": 5,
   "fileCount": 215,
-  "fingerprint": "1a076138a0ddf31a33e2fa161b73d13298a84b1867b9271b2e2f07503450e80c",
-  "deployedAt": "2026-12-03T17:00:26.249Z",
-  "deploymentUrl": "https://68f42d20.wx-demos-07.pages.dev",
+  "fingerprint": "965c33ffdca8d7d747dbea660667837c4e5d1c4db6e181e223ea17220c09ef22",
+  "deployedAt": "2026-12-04T04:14:45.775Z",
+  "deploymentUrl": "https://20f287ea.wx-demos-07.pages.dev",
   "files": {
     "/bellevue/alquiler-apartamentos-con-costa-de-lago-bariloche-ar/index.html": "f5bf9e278d4d5f6c26393273d47142cb",
     "/bellevue/alquilo-apartamentos-con-costa-de-lago-bariloche-quintral/index.html": "f044aef49e3a267dbd8a2e2978bdfd7e",
     "/bellevue/content.json": "a0be5ced96deb42ee6d1261027ecc73a",
     "/bellevue/fotos-deptos-llao-llao-bariloche-argentina/index.html": "249ada39e570340318fcbef77324534f",
-    "/bellevue/images.json": "182b0982ed1d5b0ebd85f1c3d1dfcc67",
+    "/bellevue/images.json": "048d6c7b7618e8adb59ff876cd2f7405",
     "/bellevue/img/05ae23c97610-full-x4-1200.avif": "d0e5c38f4a35ed2c3c50a7cab33e3268",
     "/bellevue/img/05ae23c97610-full-x4-1200.webp": "08395c1325279649071c679596749ba5",
     "/bellevue/img/05ae23c97610-full-x4-480.avif": "03780ba16c4180550610f698485db2ad",
@@ -220,7 +220,7 @@
     "/bellevue/img/f9ce00ba8ee6-194.webp": "a16959271c1d8aa858d7a7e719fea784",
     "/bellevue/index.html": "c848731ab69d4ebd0a1d85aa65f225be",
     "/bellevue/tarifas-de-alquiler-departamentos-con-costa-de-lago-bariloche-argentina/index.html": "c7c73b2f6e7c834544dd7ec636e740c5",
-    "/bellevue/theme.json": "c06a548dd67c41463005eaa35e6147a4",
+    "/bellevue/theme.json": "16a1708d2cce04292735b16c806974e8",
     "/bellevue/ubicacion-mapa-llao-llao-bariloche-argentina/index.html": "29dfea9555ed83a28d73f365698e4f65"
   }
 }
