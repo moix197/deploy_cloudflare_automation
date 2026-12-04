@@ -3,9 +3,9 @@
   "shard": "wx-demos-03",
   "leadId": 218,
   "fileCount": 147,
-  "fingerprint": "2951020a8969be04f890985a592de106cf2dba678d93517c779d0f4480e1a6c9",
-  "deployedAt": "2026-12-03T21:39:31.806Z",
-  "deploymentUrl": "https://26b18f09.wx-demos-03.pages.dev",
+  "fingerprint": "cc3d589ac9e22bd0e9288fd2b49ef0b23210f7925315bb20fe194d86da6815a4",
+  "deployedAt": "2026-12-04T14:17:22.395Z",
+  "deploymentUrl": "https://47de103a.wx-demos-03.pages.dev",
   "files": {
     "/odontohomeosite/consultas/index.html": "c16af0634257e3bb3cd6efa1ad3f2c35",
     "/odontohomeosite/contenido/amalgamas-y-metales/index.html": "6abc7c63e632d4d74f6dc0156c8f6a45",
@@ -26,7 +26,7 @@
     "/odontohomeosite/content.json": "e106bc572924cec67fc3b30f5b4f2bc9",
     "/odontohomeosite/cursos/index.html": "ee4558d06b4a60b8faf6f25cbfaf9e5e",
     "/odontohomeosite/eventos/index.html": "167705877d38957c19fc1423c4ab1370",
-    "/odontohomeosite/images.json": "24eba67821fb58b6972e7590bfe967db",
+    "/odontohomeosite/images.json": "9e163aa6a877c721e2349f92bc004db1",
     "/odontohomeosite/img/0880f45f3eae-168.avif": "6b2f2e8b82517d60b8807931ddca287c",
     "/odontohomeosite/img/0880f45f3eae-168.webp": "dd632ba4238b97f05141d59efc228a38",
     "/odontohomeosite/img/0c20c3bbb946-480.avif": "6f0947f9107bd9900d499f992cd495c2",
@@ -153,6 +153,6 @@
     "/odontohomeosite/prensa/odontologia-no-invasiva/index.html": "86b60cfe77439b0e23150e2f02e44301",
     "/odontohomeosite/prensa/tecnicas-naturistas-para-la-odontologia/index.html": "da6fae7eb676fefd5d59b60e6326430b",
     "/odontohomeosite/sobre-el-autor/index.html": "94394c328b2b3c8eda90d6dffba256e7",
-    "/odontohomeosite/theme.json": "0504bae13e6ebc8706d559492a10d958"
+    "/odontohomeosite/theme.json": "2df48abc19e465a2785dba0655125eb5"
   }
 }
