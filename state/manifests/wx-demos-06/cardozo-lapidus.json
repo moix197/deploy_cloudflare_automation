@@ -3,9 +3,9 @@
   "shard": "wx-demos-06",
   "leadId": 147,
   "fileCount": 22,
-  "fingerprint": "7ab51e4cdd89051ba8a57180bd1ad5a452bd5bda3b836e869b80089250dc112b",
-  "deployedAt": "2026-12-02T22:18:14.509Z",
-  "deploymentUrl": "https://80dd41be.wx-demos-06.pages.dev",
+  "fingerprint": "36c2f9c3c73a209373b02366a4753176dd26e16bdebbf9c9c03a4f4bcdbc1d83",
+  "deployedAt": "2026-12-04T14:15:58.052Z",
+  "deploymentUrl": "https://ff21215e.wx-demos-06.pages.dev",
   "files": {
     "/cardozo-lapidus/asesoramiento-de-empresas/index.html": "00949d781577f3eb5b214e1d73e8da66",
     "/cardozo-lapidus/clientes/index.html": "6ba6e379380cdcfdabd8ec2d4cbc6eb8",
@@ -17,7 +17,7 @@
     "/cardozo-lapidus/equipo/index.html": "80caa6e2381316b56553d99fd18d1d7d",
     "/cardozo-lapidus/equipo/lilia-j-lapidus/index.html": "25b4be2c87e011e015a6890fd6fb5adb",
     "/cardozo-lapidus/estrategias-tributarias/index.html": "2abb3d71115c967a3d357bf092a7e6da",
-    "/cardozo-lapidus/images.json": "39585c1f69bdb970e69ab23fe73e1d8d",
+    "/cardozo-lapidus/images.json": "53219e4c19d6a9695429eb04a8df12e6",
     "/cardozo-lapidus/img/683c69d40244-x4-200.avif": "c1958733b062310bb8ab904e19fd7af8",
     "/cardozo-lapidus/img/683c69d40244-x4-200.webp": "0789a53e6c7930937f13dc5d08b0352e",
     "/cardozo-lapidus/img/a26440599899-x4-200.avif": "f4b24b2e95fc10c1a29d6a75890cf96b",
@@ -28,6 +28,6 @@
     "/cardozo-lapidus/img/ee69470b4663-x4-200.webp": "f8fef1aa22393d6182f696e23e49743f",
     "/cardozo-lapidus/index.html": "3a108be71e426afaea0fbc0eb8e1c53a",
     "/cardozo-lapidus/novedades/index.html": "a40dffd88819507b4c1eac490e8a3b79",
-    "/cardozo-lapidus/theme.json": "2e08b9d92369b474b91dc82962b028f2"
+    "/cardozo-lapidus/theme.json": "dbc0ca73b85ca0aab220de5a8624e38f"
   }
 }
