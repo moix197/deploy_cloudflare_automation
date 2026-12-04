@@ -3,14 +3,14 @@
   "shard": "wx-demos-07",
   "leadId": 355,
   "fileCount": 56,
-  "fingerprint": "1ff7c9589dabeb9227ebde55df2f0c4665d9fe6e8afd4f7ef658963c075b03b4",
-  "deployedAt": "2026-12-03T02:50:38.994Z",
-  "deploymentUrl": "https://7706df75.wx-demos-07.pages.dev",
+  "fingerprint": "3690fb44a4461a1dff9a4be6c9c4458548541480ed5d7ff728559b30a16119f8",
+  "deployedAt": "2026-12-04T03:06:28.765Z",
+  "deploymentUrl": "https://e0ba07f0.wx-demos-07.pages.dev",
   "files": {
     "/zagas/contacto/index.html": "59105bd3c500eca10c7d11a0c156c288",
     "/zagas/content.json": "7e585e4135b829e9169f6fa39646b05e",
     "/zagas/equipos/index.html": "13de160a9863f3047e1cc5bc23994965",
-    "/zagas/images.json": "9d96c4b523b470eabc3167c6795d4656",
+    "/zagas/images.json": "3bdb10b4aa86ddb91a7c60ddfc75f0e4",
     "/zagas/img/155901c01b34-168.avif": "ef448b3ff6379826901f5ec55d1b3b92",
     "/zagas/img/155901c01b34-168.webp": "47b1ff15a291d1a06881bf27d7e2bdf5",
     "/zagas/img/2f84c5a6e003-480.avif": "5eb4e28274c27c3ab33bce963cd8e090",
@@ -62,6 +62,6 @@
     "/zagas/la-empresa/index.html": "54d2179eb90e525ea9618f1e1ffb8f2a",
     "/zagas/novedades/index.html": "d038052de7c48ddc9269c1533b0bde0f",
     "/zagas/servicios/index.html": "2ce190dd5aec463a9eb12eae97f0f67d",
-    "/zagas/theme.json": "3524f3c40957318d01c01d12e3c5207a"
+    "/zagas/theme.json": "b917b03a3dd2c4df4f1e9bc6d69bafe6"
   }
 }
