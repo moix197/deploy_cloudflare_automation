@@ -3,15 +3,15 @@
   "shard": "wx-demos-08",
   "leadId": 8,
   "fileCount": 194,
-  "fingerprint": "c5ff9cf5f1a3483f205cdf7a37d2a28f96de54ff63666347c66add2a77d0a669",
-  "deployedAt": "2026-12-02T20:18:59.957Z",
-  "deploymentUrl": "https://ab83b8bc.wx-demos-08.pages.dev",
+  "fingerprint": "ce82f404f48d8e5678f5695fc1b0f45f979113a787407ea751eefc34b830e8a8",
+  "deployedAt": "2026-12-04T02:30:49.543Z",
+  "deploymentUrl": "https://db1f63c2.wx-demos-08.pages.dev",
   "files": {
     "/cuchilloselchaja/contactenos/index.html": "c77ffdd7062dc9a29d69e5a3269b736e",
     "/cuchilloselchaja/content.json": "af73dd6941f213bda289e214d1f4b6a1",
     "/cuchilloselchaja/cuchillos/index.html": "33a48c830c1a0bb01ee725af6c88280c",
     "/cuchilloselchaja/hojas-de-cuchillos/index.html": "b8cedcdf48981b43c60d8c06a9a5cf83",
-    "/cuchilloselchaja/images.json": "65bc4303d077bf45d79fe44d9a3a18bf",
+    "/cuchilloselchaja/images.json": "4dedea89d93cd448f03ac7f351946b01",
     "/cuchilloselchaja/img/048aa7e142ab-full-480.avif": "68bb0879cc080dfe95b300dc570aa8b3",
     "/cuchilloselchaja/img/048aa7e142ab-full-480.webp": "d779b92ecb7ad9c7ae63c7abd6483731",
     "/cuchilloselchaja/img/048aa7e142ab-full-850.avif": "ab224dbb47a1d37d3cdd31c8a205f543",
@@ -200,6 +200,6 @@
     "/cuchilloselchaja/img/fe6daa666702-full-850.webp": "5329a35be1b8ac3c4f625242eac239b2",
     "/cuchilloselchaja/index.html": "fce4a5bcaf52d7cc78d3411d1e5a9518",
     "/cuchilloselchaja/quienes-somos/index.html": "a9e99c1b74c1d12ece3357decec65b0f",
-    "/cuchilloselchaja/theme.json": "238d22b1d08ac2a2c25447fefd7707d2"
+    "/cuchilloselchaja/theme.json": "552ebb9fd95941692954c38a1a493a7d"
   }
 }
