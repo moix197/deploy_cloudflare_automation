@@ -3,13 +3,13 @@
   "shard": "wx-demos-08",
   "leadId": 80,
   "fileCount": 38,
-  "fingerprint": "eb82e76105a4798b9514a40c2f3cab474dbd58a8cbf577f31d415da633257b0b",
-  "deployedAt": "2026-12-02T20:26:27.880Z",
-  "deploymentUrl": "https://36c1e0ad.wx-demos-08.pages.dev",
+  "fingerprint": "c05cc623dacd3a4c0baabe1a168142561ddd138b6fbb1ed3c9c8203551db3902",
+  "deployedAt": "2026-12-04T02:28:46.436Z",
+  "deploymentUrl": "https://942b70bd.wx-demos-08.pages.dev",
   "files": {
     "/panamehotel/content.json": "6023c9802677e378cf2d2932d552f6c4",
     "/panamehotel/fotos/index.html": "976298667c6478aa57fc10b44a8c9691",
-    "/panamehotel/images.json": "44b3d2eb927fbc19f167c11ede5cb503",
+    "/panamehotel/images.json": "2c218894101d44452befa5bf5a338455",
     "/panamehotel/img/5210a1eae967-480.avif": "3500dadf0fd8f1d24f5bd8cfeb950f48",
     "/panamehotel/img/5210a1eae967-480.webp": "b17d495f4e149fe9b26de24077e8cb25",
     "/panamehotel/img/5210a1eae967-640.avif": "3da9f88b0559c2d990ac9d874f64005e",
@@ -43,7 +43,7 @@
     "/panamehotel/index.html": "bd51e64055df85aacbdec13a39c88c3d",
     "/panamehotel/nosotros/index.html": "cd6e9182104304fc002a7de6ebb282e4",
     "/panamehotel/promocion-verano/index.html": "0f1782fc1ecac78fa14f9eda40bdb545",
-    "/panamehotel/theme.json": "b0a4daf01b28b2ff8bed140ec6d66b77",
+    "/panamehotel/theme.json": "4f6b2431f8a711a2c3777eff8aec7444",
     "/panamehotel/ubicacion/index.html": "560e02c5a55474fff2894775722352c2"
   }
 }
