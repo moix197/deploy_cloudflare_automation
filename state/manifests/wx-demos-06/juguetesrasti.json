@@ -3,9 +3,9 @@
   "shard": "wx-demos-06",
   "leadId": 14,
   "fileCount": 2333,
-  "fingerprint": "04e5f327ec1fc40f44c2e52909cc39e939c528197904238cd968cba215c82ada",
-  "deployedAt": "2026-12-03T05:54:49.390Z",
-  "deploymentUrl": "https://d6bafc29.wx-demos-06.pages.dev",
+  "fingerprint": "117d9374307a3599aaea88410728c3e5bf3c44a00ea1a0aa9c1fa1c208bf1eaa",
+  "deployedAt": "2026-12-04T14:34:52.385Z",
+  "deploymentUrl": "https://7540bf08.wx-demos-06.pages.dev",
   "files": {
     "/juguetesrasti/arcos-de-futbol/index.html": "3dbfbae0dd188f3c9111b579821bb838",
     "/juguetesrasti/armatron/index.html": "5c373f263106c878d54fecdd4b1ec0a4",
@@ -19,7 +19,7 @@
     "/juguetesrasti/eventos/index.html": "108a9e2ba135ed78a0e69832922ed9d8",
     "/juguetesrasti/flokys/index.html": "2cb1c5a63df65b06a551869377ff5fac",
     "/juguetesrasti/identidad-historia/index.html": "3f406734cbed497daac12cae23d7d6b7",
-    "/juguetesrasti/images.json": "de4df82cd3eb011d25868a284aa9386e",
+    "/juguetesrasti/images.json": "8763bdb94c1582b087dd5aafff8411cb",
     "/juguetesrasti/img/0187b3769272-480.avif": "bde6872c713bb5dd32fcd33d6e1374a2",
     "/juguetesrasti/img/0187b3769272-480.webp": "965a04c0124f438c230a3711c84cffd7",
     "/juguetesrasti/img/0187b3769272-500.avif": "8454cf69463c8d39c7343e1fb59279f4",
@@ -2339,6 +2339,6 @@
     "/juguetesrasti/productos/index.html": "1159a6fdec27ae36986a50d1e58e4ba3",
     "/juguetesrasti/rasti/index.html": "68d59105d53ea479ceb4b051b819c37e",
     "/juguetesrasti/soluciones-empresarias/index.html": "27f5b12fd9777160e166e22f84659540",
-    "/juguetesrasti/theme.json": "414d75f6b6dbafea3b4b22315831348b"
+    "/juguetesrasti/theme.json": "3cfba26f3313d08e99239ed05672abfe"
   }
 }
