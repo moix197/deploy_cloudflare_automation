@@ -3,9 +3,9 @@
   "shard": "wx-demos-09",
   "leadId": 100,
   "fileCount": 563,
-  "fingerprint": "2436818ba8a637940d66d1e3d6cb53a0eea71c6e89a00e63ee263f2f6131cc4a",
-  "deployedAt": "2026-12-03T06:05:06.786Z",
-  "deploymentUrl": "https://e05accff.wx-demos-09.pages.dev",
+  "fingerprint": "2259f623852bb5d604723a5af0ad089061d5bc01b632b2ee589d2744557ed57b",
+  "deployedAt": "2026-12-04T03:09:03.463Z",
+  "deploymentUrl": "https://1fc74b0f.wx-demos-09.pages.dev",
   "files": {
     "/chromex/baterias-industriales/index.html": "a042e0ac10d59f3e67d0f1a3d340588f",
     "/chromex/baterias-recargables-li-ion/index.html": "f9f7620692772ff91464afa7079f06e6",
@@ -16,7 +16,7 @@
     "/chromex/contacto/index.html": "1f32d1f339e584d6b8033bbaa18acd89",
     "/chromex/content.json": "88ac0fe44b83f767163f080cdb0a23bf",
     "/chromex/empresa/index.html": "7195581a76829087bf39859c8fffab32",
-    "/chromex/images.json": "d53c5a4a1adb45aa90f85ed7bb3840e2",
+    "/chromex/images.json": "d159c736c4979463e1237dc04dba6230",
     "/chromex/img/008cd7f3458d-453.avif": "36c9d11051972725112e85aea66f9818",
     "/chromex/img/008cd7f3458d-453.webp": "d66a2b1e226fdc5879cf0502f2ab671b",
     "/chromex/img/01bff4908f7d-175.avif": "dc76f77d917f2c5d6c48b3cc28ef1fdb",
@@ -569,6 +569,6 @@
     "/chromex/pilas-de-litio/index.html": "21351e81316f917178d58a49f74dc6bc",
     "/chromex/pilas-de-oxido-de-plata/index.html": "16ad4a61ebcb0c2388a127613641abb6",
     "/chromex/pilas-de-zinc-air/index.html": "d488c296ef5dbc3079b60a3b55a432a6",
-    "/chromex/theme.json": "fe1be4d38d0e16a5bc2bd46fcaf2f71e"
+    "/chromex/theme.json": "4679eecda8a9975ebf562f62989a4990"
   }
 }
