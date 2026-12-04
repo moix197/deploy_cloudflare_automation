@@ -3,15 +3,15 @@
   "shard": "wx-demos-02",
   "leadId": 46,
   "fileCount": 294,
-  "fingerprint": "6abb2c270837c38b1e676f4d4ebf5c654528f12961767c49a98546839af15441",
-  "deployedAt": "2026-12-02T19:40:23.328Z",
-  "deploymentUrl": "https://7a82f261.wx-demos-02.pages.dev",
+  "fingerprint": "7abdd936d6ae2eaa9d2cc4ae6e71aa843dc84ade69456873b953854a162a266b",
+  "deployedAt": "2026-12-04T04:15:03.171Z",
+  "deploymentUrl": "https://d5b37660.wx-demos-02.pages.dev",
   "files": {
     "/nestorsalerno/about-salerno/index.html": "6ccd1241c56c3a85a8fe4f76498693fa",
     "/nestorsalerno/cisitalia/index.html": "01bf9e2ae2c650e4a77dd55ebe8c0548",
     "/nestorsalerno/content.json": "7ece2bf4496e87cf2002aac9f6f825bc",
     "/nestorsalerno/ferrari-166-f2/index.html": "eac813b86304e923eafca8ba9f6a8641",
-    "/nestorsalerno/images.json": "885fb9d618bc392b53bc8fcd6dec9d9b",
+    "/nestorsalerno/images.json": "614aedf7072c059f255e0d715e6b4ab7",
     "/nestorsalerno/img/01331950746b-x4-480.avif": "840017ae0feeed6137c15b5d8f25da7a",
     "/nestorsalerno/img/01331950746b-x4-480.webp": "f057f77dc0020da6a185aac89603b069",
     "/nestorsalerno/img/01331950746b-x4-676.avif": "bb008e61a029de48feee1641f773a84b",
@@ -300,6 +300,6 @@
     "/nestorsalerno/museums/index.html": "6992fd3b24aae08ca3bf41eff4bad279",
     "/nestorsalerno/our-vehicles/index.html": "3a5695366d227619d70a001de37ffb91",
     "/nestorsalerno/palmares-salerno/index.html": "12a89e5173c5d40d19ebf7e5ae7edc07",
-    "/nestorsalerno/theme.json": "98ad006f84583f6e75f61ce91517cfae"
+    "/nestorsalerno/theme.json": "cf93b918117049576f2e38265a968699"
   }
 }
