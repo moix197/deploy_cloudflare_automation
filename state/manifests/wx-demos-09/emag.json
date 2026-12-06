@@ -3,15 +3,15 @@
   "shard": "wx-demos-09",
   "leadId": 20,
   "fileCount": 132,
-  "fingerprint": "8a177ea40f13dd3caf6ca5a502bfc589c63e4b6f73f4a08e35c675e6fbfad92a",
-  "deployedAt": "2026-12-03T02:40:58.042Z",
-  "deploymentUrl": "https://f7301bb6.wx-demos-09.pages.dev",
+  "fingerprint": "5f6f4c070e50211786b246e1d1bb5133043674cb3465e14f943279a3c6a77ef8",
+  "deployedAt": "2026-12-06T18:21:26.287Z",
+  "deploymentUrl": "https://76f08aa9.wx-demos-09.pages.dev",
   "files": {
     "/emag/bombas/index.html": "45abf94a61df14353ac912cc9ea190f4",
     "/emag/contacto/index.html": "40484ad70fc18cf06cfbb54001cceed0",
     "/emag/content.json": "225d345f48a15313b1069b99f8c7070a",
     "/emag/galeria/index.html": "85dee67290270b203f66273b47e3dc29",
-    "/emag/images.json": "746da7961c80305adb46cfc3f4d1935f",
+    "/emag/images.json": "82d90d40de2cca5ad245cd446ac34705",
     "/emag/img/1536fea981d6-x4-480.avif": "ba980337a95354a35a0e20542d8dd4d4",
     "/emag/img/1536fea981d6-x4-480.webp": "38c3b6c1fcdc5cc5a97ab89ae9da4ce5",
     "/emag/img/1536fea981d6-x4-596.avif": "82b6d506e684984507348c33dfd48bb8",
@@ -138,6 +138,6 @@
     "/emag/productos/index.html": "e8006e49ed1dd63199b9387dc864fb82",
     "/emag/publicidad/index.html": "05cd66b64d9841a85ab140cfe3cab0fc",
     "/emag/servicios/index.html": "10e9225f71f7e357c285801e5741100d",
-    "/emag/theme.json": "ed74103a07f29e3ce10d70f65b203d94"
+    "/emag/theme.json": "a67b12ecdb76f686acfc8d4253e95264"
   }
 }
