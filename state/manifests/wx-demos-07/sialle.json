@@ -3,9 +3,9 @@
   "shard": "wx-demos-07",
   "leadId": 16,
   "fileCount": 1786,
-  "fingerprint": "6deba35567108883a013a032cdce6841189f614758cef52ff638c1c58e3b4f07",
-  "deployedAt": "2026-12-03T04:47:15.957Z",
-  "deploymentUrl": "https://45762c13.wx-demos-07.pages.dev",
+  "fingerprint": "58a5f9129345be91f657d022e2381c41abdd4b57d1c2d9b5526cef4398d0a875",
+  "deployedAt": "2026-12-06T18:26:28.432Z",
+  "deploymentUrl": "https://7903b1f3.wx-demos-07.pages.dev",
   "files": {
     "/sialle/about-us/index.html": "90f5b4ea92e34b140beea89012f07a98",
     "/sialle/albumes-fotograficos/index.html": "7fbe2081f4ccb57a2ad8529d25516ae5",
@@ -15,7 +15,7 @@
     "/sialle/contacto/index.html": "86041c721ee7a4830a7ab5fde524d73c",
     "/sialle/content.json": "b0b9e051bb7fee3ae7d6e79376eb8577",
     "/sialle/fuentes-bandejas-y-tablas/index.html": "1cd09e4074f26ae0ad2979c292904e21",
-    "/sialle/images.json": "eadf0f359e9222afc2a669f3cf6ca525",
+    "/sialle/images.json": "b18622e8516e0cd0a76715db64081ef0",
     "/sialle/img/00945ca38b98-1000.avif": "d13c10b27e943aeccaff89dabce8a581",
     "/sialle/img/00945ca38b98-1000.webp": "1be13c17180365cf93aad507456bd824",
     "/sialle/img/00945ca38b98-480.avif": "99484d3b2d7728247cdb091732b61b64",
@@ -1792,6 +1792,6 @@
     "/sialle/mates/index.html": "ac2968c3004527b9b390b3e29a11d6b3",
     "/sialle/nuestros-productos/index.html": "ff4bee858216fcad04a4d580ffdc7c36",
     "/sialle/objetos-variados/index.html": "27b090cec43aa52f8769cc4116cdbc58",
-    "/sialle/theme.json": "32920f67379df97d33b5d33cf7d12dcb"
+    "/sialle/theme.json": "102d2ba0555c5d9324a1d31a3dafa073"
   }
 }
