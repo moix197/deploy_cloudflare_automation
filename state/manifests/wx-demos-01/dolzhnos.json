@@ -3,9 +3,9 @@
   "shard": "wx-demos-01",
   "leadId": 12,
   "fileCount": 262,
-  "fingerprint": "c91b5d21c97d460d9e5868150b7530e253af73a0ab3617ea5638c74bfd3d916f",
-  "deployedAt": "2026-12-03T21:01:59.913Z",
-  "deploymentUrl": "https://87ca909e.wx-demos-01.pages.dev",
+  "fingerprint": "cc7998cac57f125365be0b4d8fa2fbcc575623b6395770be98cf77255d761396",
+  "deployedAt": "2026-12-06T18:23:42.337Z",
+  "deploymentUrl": "https://752f30ea.wx-demos-01.pages.dev",
   "files": {
     "/dolzhnos/accesorios/barra-de-izaje/index.html": "513c17de0edf18ada2c9b1b2e11742b7",
     "/dolzhnos/accesorios/estuches/index.html": "d270fd066aa381356f93be957d4715ab",
@@ -31,7 +31,7 @@
     "/dolzhnos/descargas/index.html": "7811f24f96ce9a579af368972428f97e",
     "/dolzhnos/enlaces-de-interes/index.html": "11094bcbfee3cb9f62b8fa99fdf39ab8",
     "/dolzhnos/faq/index.html": "65d40c38e4be75b2025d4a753fb70c6b",
-    "/dolzhnos/images.json": "d3557a1411b71011e29c03d60abd1efa",
+    "/dolzhnos/images.json": "92dd32738763e4ca18e86d90a9c5d8cf",
     "/dolzhnos/img/009910356745-300.avif": "058d51c25204ba17b8c7a8810fbea564",
     "/dolzhnos/img/009910356745-300.webp": "2b8e18ef3d9286bb52ece380187b7846",
     "/dolzhnos/img/0d463d4d6b96-1020.avif": "cf28425884c84a0aa172821d9ec23977",
@@ -268,6 +268,6 @@
     "/dolzhnos/servicios-trazabilidad/index.html": "b01b61364db2b128141254913627bc10",
     "/dolzhnos/servicios/index.html": "9d8eade18a787df9d10fe20f1ce6ad3b",
     "/dolzhnos/servicios/laboratorio-sac/index.html": "f7eb5e392d7753b3ac66918c95df9bc8",
-    "/dolzhnos/theme.json": "75eadef8ce8ce850d457e0f129508eaf"
+    "/dolzhnos/theme.json": "088169905b8173b82da20ff3023d07c1"
   }
 }
