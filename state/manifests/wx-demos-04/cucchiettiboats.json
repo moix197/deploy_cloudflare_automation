@@ -3,9 +3,9 @@
   "shard": "wx-demos-04",
   "leadId": 13,
   "fileCount": 139,
-  "fingerprint": "fd94d2f379848c76f39d9eb2d7080462f93715e48d98d377e5cc0ac145b52f13",
-  "deployedAt": "2026-12-03T04:26:17.625Z",
-  "deploymentUrl": "https://98070a4a.wx-demos-04.pages.dev",
+  "fingerprint": "386924afe9bf065a4f707d718bdc5f2602586bc55273e539180889869fe85d52",
+  "deployedAt": "2026-12-06T18:25:27.958Z",
+  "deploymentUrl": "https://7fa82ab0.wx-demos-04.pages.dev",
   "files": {
     "/cucchiettiboats/botes-cuatro/index.html": "ea77e68af313f2c40ceb18b5dfee8201",
     "/cucchiettiboats/botes-doble/index.html": "65ad5e227ee96e0c5fa8784836f17991",
@@ -18,7 +18,7 @@
     "/cucchiettiboats/content.json": "72fbce62277fb761b0bf42f9356980d1",
     "/cucchiettiboats/embalajes/index.html": "9b71c3a64b2eddbb42fc18ab609975cd",
     "/cucchiettiboats/galeria/index.html": "99e5c82be3f61883d71bfeaf5b90106e",
-    "/cucchiettiboats/images.json": "ce8e071c5fcba9f091ca416cbaaa7b26",
+    "/cucchiettiboats/images.json": "4facc4419176c562563138a30f2fdd29",
     "/cucchiettiboats/img/065d2702e59e-215.avif": "9d738c54f7c448314b4b32a29fbd0539",
     "/cucchiettiboats/img/065d2702e59e-215.webp": "ccac53db01d667b2038b65adb473de38",
     "/cucchiettiboats/img/07959c0860ff-215.avif": "e0f47238bc2407b8eb4ce63604411e23",
@@ -145,6 +145,6 @@
     "/cucchiettiboats/img/f4166f1ca7e3-x4-926.webp": "4e2ad526290666cb443d2906d7353da5",
     "/cucchiettiboats/index.html": "01ad4e699c160b498e7711b46a994d7e",
     "/cucchiettiboats/nosotros/index.html": "f91c2492d583b8130c0e90569d902745",
-    "/cucchiettiboats/theme.json": "7006230861efdc3302f36f3892045906"
+    "/cucchiettiboats/theme.json": "111b29bd816693cbb0610c1ecac29a76"
   }
 }
