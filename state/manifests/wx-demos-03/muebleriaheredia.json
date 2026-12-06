@@ -3,16 +3,16 @@
   "shard": "wx-demos-03",
   "leadId": 11,
   "fileCount": 1009,
-  "fingerprint": "8e3b3958a6679cbac969dd1bcd8ffe0aedddc1d6197a1e2c608331f272f26a84",
-  "deployedAt": "2026-12-04T14:26:21.412Z",
-  "deploymentUrl": "https://ea11c441.wx-demos-03.pages.dev",
+  "fingerprint": "c9d6de715ce79b44054fb585adda2efddc059d461f25e41d8ff6fc983ad02fb0",
+  "deployedAt": "2026-12-06T18:28:45.463Z",
+  "deploymentUrl": "https://7654fe65.wx-demos-03.pages.dev",
   "files": {
     "/muebleriaheredia/accesorios-muebles-pino/index.html": "708c3a459d69dfe3eb8bcb2c57c2eae3",
     "/muebleriaheredia/bajo-mesadas-alacenas/index.html": "2a4d34cbc35d38c6feadb03ccec3fbc9",
     "/muebleriaheredia/content.json": "a4e32caa3b75526b291cea9454860b51",
     "/muebleriaheredia/dormitorios-campo/index.html": "6b2a8e6b17aad4ce4eff3d3e956a7037",
     "/muebleriaheredia/futones-sillones-campo/index.html": "0e67f54f57a2b451c4c75acb15760a74",
-    "/muebleriaheredia/images.json": "89dac3dd1e2383a83a455c8935ceab4a",
+    "/muebleriaheredia/images.json": "f697a659da314602a8ac0a0323ce894a",
     "/muebleriaheredia/img/0026fa7a98ef-480.avif": "a50e677fabbda5c4a41317922f7bbb30",
     "/muebleriaheredia/img/0026fa7a98ef-480.webp": "79f14e37428c950982199eb378fbd7f6",
     "/muebleriaheredia/img/0026fa7a98ef-660.avif": "d6109f7f51728a0fdcdce65c67b50360",
@@ -1015,6 +1015,6 @@
     "/muebleriaheredia/muebles-pc-campo/index.html": "fa8921d01f4a39333b9951e2b461c073",
     "/muebleriaheredia/roperos/index.html": "3bebfb43c5d5b8feff5d8613f4cdfc83",
     "/muebleriaheredia/sillas-bancos-restaurant/index.html": "7507888286820f82b83b99223acbb2d0",
-    "/muebleriaheredia/theme.json": "c7c7a267bcb1e91325a0185edd2e8eda"
+    "/muebleriaheredia/theme.json": "c2d4d5df2635c331c50ba2ac57c1f485"
   }
 }
