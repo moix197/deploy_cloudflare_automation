@@ -410,3 +410,19 @@ test('passthrough hosts get no demo security headers', async () => {
   const response = await handleRequest(new Request('https://lib.web-express.com.ar/library.js'), { ...env, PASSTHROUGH_SUBDOMAINS: 'lib' }, fakeCtx(), { fetchFn: recordingFetch(() => new Response('js')).fetchFn, cache: fakeCache() });
   assert.equal(response.headers.get('X-Robots-Tag'), null);
 });
+
+test('the Cookie header (owner token included) never reaches the shard; owner visits are still flagged', async () => {
+  const { env, runs } = trackingEnv();
+  const owner = await serve(demoRequest(`/__wx-owner?k=${OWNER_SECRET}`), env);
+  const cookie = owner.headers.get('Set-Cookie').split(';')[0];
+  const { calls, fetchFn } = recordingFetch((request) =>
+    request.url.endsWith('/404.html') ? new Response('custom') : new Response('x', { status: 404, headers: { 'Content-Type': 'text/html' } }));
+  await serve(demoRequest('/', { Cookie: `theme=dark; ${cookie}` }), env);
+  await serve(demoRequest('/nope', { Cookie: cookie }), env, { fetchFn });
+  assert.equal(calls.length, 2);
+  for (const call of calls) {
+    assert.equal(call.headers.get('Cookie'), null);
+    assert.equal(call.headers.get('User-Agent'), CHROME_UA);
+  }
+  assert.deepEqual(runs.filter(isInsert).map((run) => run.params[8]), [1]);
+});

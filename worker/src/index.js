@@ -30,8 +30,16 @@ async function lookupOrigin({ slug, env, ctx, cache }) {
   return origin;
 }
 
+// Demos are static: cookies (the wx_owner token above all) have no business on *.pages.dev.
+// Owner detection reads them from the original request, which keeps them.
+function upstreamHeaders(request) {
+  const headers = new Headers(request.headers);
+  headers.delete('Cookie');
+  return headers;
+}
+
 function fetchUpstream(request, upstream, fetchFn, redirect = 'manual') {
-  return fetchFn(new Request(upstream, { method: request.method, headers: request.headers, redirect }));
+  return fetchFn(new Request(upstream, { method: request.method, headers: upstreamHeaders(request), redirect }));
 }
 
 /**

@@ -339,7 +339,8 @@ cached); other methods on a demo get 405. Every proxied demo response gets
 `frame-ancestors 'self' https://web-express.com.ar https://web-express-tracker.pages.dev`
 (appended to any upstream CSP; `worker/src/headers.js`). No full CSP: it could
 break the shared `library.js`, fonts and 3D assets. Framing a demo from another
-of our origins means adding it there and redeploying the Worker.
+of our origins means adding it there and redeploying the Worker. The `Cookie`
+header (incl. the `wx_owner` token) is stripped from the request to the shard.
 
 #### Demo-visit tracking
 
