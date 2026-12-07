@@ -341,6 +341,9 @@ cached); other methods on a demo get 405. Every proxied demo response gets
 break the shared `library.js`, fonts and 3D assets. Framing a demo from another
 of our origins means adding it there and redeploying the Worker. The `Cookie`
 header (incl. the `wx_owner` token) is stripped from the request to the shard.
+A cached origin is re-checked like a fresh D1 value (shard deployment URL or
+alias, else re-read from D1), and rewritten redirects collapse leading `//`
+(or `/\`) so a Location can never become protocol-relative.
 
 #### Demo-visit tracking
 

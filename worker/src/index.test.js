@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { FRAME_ANCESTORS } from './headers.js';
 import { handleRequest } from './index.js';
-import { demoSlugFromHost, passthroughSubdomains, publicLocation, upstreamOrigin, upstreamUrl } from './routing.js';
+import { demoSlugFromHost, isUpstreamOrigin, passthroughSubdomains, publicLocation, upstreamOrigin, upstreamUrl } from './routing.js';
 import { VISIT_WRITE_LIMIT } from './visitLimit.js';
 
 const BASE = 'web-express.com.ar';
@@ -425,4 +425,34 @@ test('the Cookie header (owner token included) never reaches the shard; owner vi
     assert.equal(call.headers.get('User-Agent'), CHROME_UA);
   }
   assert.deepEqual(runs.filter(isInsert).map((run) => run.params[8]), [1]);
+});
+
+test('publicLocation collapses leading slashes so a shard redirect never goes off-host', () => {
+  const ctx = { origin: DEPLOYMENT, slug: 'demo', publicOrigin: 'https://demo.web-express.com.ar' };
+  assert.equal(publicLocation('/demo//evil.com/x', ctx), '/evil.com/x');
+  assert.equal(publicLocation('/demo/\evil.com', ctx), '/evil.com');
+  assert.equal(publicLocation('/demo///evil.com', ctx), '/evil.com');
+  assert.equal(publicLocation(`${DEPLOYMENT}/demo//evil.com`, ctx), 'https://demo.web-express.com.ar/evil.com');
+  assert.equal(publicLocation('/demo/a//b', ctx), '/a//b');
+});
+
+test('isUpstreamOrigin accepts only shard deployment URLs and shard aliases', () => {
+  assert.ok(isUpstreamOrigin(DEPLOYMENT));
+  assert.ok(isUpstreamOrigin('https://wx-demos-03.pages.dev'));
+  for (const bad of ['', null, 'https://evil.pages.dev', 'https://0123abcd.evil.pages.dev', 'https://evil.com', `${DEPLOYMENT}/x`, 'https://wx-demos-03.pages.dev.evil.com']) {
+    assert.ok(!isUpstreamOrigin(bad), String(bad));
+  }
+});
+
+test('a cached origin that fails validation is ignored and re-read from D1', async () => {
+  const { env, queries } = fakeEnv({ demo: 'wx-demos-03' });
+  const cache = fakeCache();
+  await cache.put('https://web-express.com.ar/__demo-origin/demo', new Response('https://evil.example.com'));
+  const { calls, fetchFn } = recordingFetch();
+  const ctx = fakeCtx();
+  await handleRequest(new Request('https://demo.web-express.com.ar/x'), env, ctx, { fetchFn, cache });
+  await Promise.all(ctx.pending);
+  assert.equal(calls[0].url, `${DEPLOYMENT}/demo/x`);
+  assert.equal(queries.length, 1);
+  assert.equal(await (await cache.match('https://web-express.com.ar/__demo-origin/demo')).text(), DEPLOYMENT);
 });

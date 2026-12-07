@@ -2,7 +2,7 @@ import { addDemoSecurityHeaders } from './headers.js';
 import { demoNotFound } from './notFound.js';
 import { ownerLinkResponse } from './owner.js';
 import {
-  demoSlugFromHost, isShardName, passthroughSubdomains, PROXIED_METHODS, publicLocation, upstreamOrigin, upstreamUrl,
+  demoSlugFromHost, isShardName, isUpstreamOrigin, passthroughSubdomains, PROXIED_METHODS, publicLocation, upstreamOrigin, upstreamUrl,
 } from './routing.js';
 import { trackVisit } from './visits.js';
 
@@ -22,7 +22,12 @@ const LOOKUP_SQL = `SELECT p.shard, d.url FROM demo_placements p
 async function lookupOrigin({ slug, env, ctx, cache }) {
   const key = cacheKey(env.DEMO_BASE_DOMAIN, slug);
   const cached = await cache.match(key);
-  if (cached) return (await cached.text()) || null;
+  if (cached) {
+    const value = await cached.text();
+    // '' = cached miss. Anything else must pass the same check as a fresh D1 value, else refetch.
+    if (value === '') return null;
+    if (isUpstreamOrigin(value)) return value;
+  }
   const row = await env.DB.prepare(LOOKUP_SQL).bind(slug).first();
   const origin = isShardName(row?.shard) ? upstreamOrigin(row.shard, row.url) : null;
   const ttl = origin ? KNOWN_TTL_S : UNKNOWN_TTL_S;
