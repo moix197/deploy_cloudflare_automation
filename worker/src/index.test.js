@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { FRAME_ANCESTORS } from './headers.js';
 import { handleRequest } from './index.js';
 import { demoSlugFromHost, passthroughSubdomains, publicLocation, upstreamOrigin, upstreamUrl } from './routing.js';
 import { VISIT_WRITE_LIMIT } from './visitLimit.js';
@@ -383,4 +384,29 @@ test('deduped page views (no row written) do not use up the visit-write budget',
   const cache = fakeCache();
   for (let i = 0; i < VISIT_WRITE_LIMIT + 5; i += 1) await serve(demoRequest('/'), env, { cache });
   assert.equal(runs.length, VISIT_WRITE_LIMIT + 5);
+});
+
+test('proxied demo responses (200, redirect, custom 404) carry the security headers; upstream CSP is kept', async () => {
+  const { env } = fakeEnv({ demo: 'wx-demos-03' });
+  const responders = [
+    () => new Response('page', { headers: { 'Content-Type': 'text/html', 'Content-Security-Policy': "img-src 'self'" } }),
+    () => new Response(null, { status: 308, headers: { Location: '/demo/about/' } }),
+    (request) => (request.url.endsWith('/404.html') ? new Response('custom', { status: 200 }) : new Response('x', { status: 404 })),
+  ];
+  for (const respond of responders) {
+    const response = await handleRequest(new Request('https://demo.web-express.com.ar/about'), env, fakeCtx(), { fetchFn: recordingFetch(respond).fetchFn, cache: fakeCache() });
+    assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+    assert.equal(response.headers.get('Strict-Transport-Security'), 'max-age=31536000');
+    assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.equal(response.headers.get('Referrer-Policy'), 'strict-origin-when-cross-origin');
+    assert.ok(response.headers.get('Content-Security-Policy').endsWith(FRAME_ANCESTORS));
+  }
+  const first = await handleRequest(new Request('https://demo.web-express.com.ar/'), env, fakeCtx(), { fetchFn: recordingFetch(responders[0]).fetchFn, cache: fakeCache() });
+  assert.equal(first.headers.get('Content-Security-Policy'), `img-src 'self', ${FRAME_ANCESTORS}`);
+});
+
+test('passthrough hosts get no demo security headers', async () => {
+  const { env } = fakeEnv({});
+  const response = await handleRequest(new Request('https://lib.web-express.com.ar/library.js'), { ...env, PASSTHROUGH_SUBDOMAINS: 'lib' }, fakeCtx(), { fetchFn: recordingFetch(() => new Response('js')).fetchFn, cache: fakeCache() });
+  assert.equal(response.headers.get('X-Robots-Tag'), null);
 });

@@ -178,6 +178,13 @@ redirects or shorteners: the Worker already sees every request.
 - The Worker trusts `demo_placements.shard` only if it matches `wx-demos-NN`,
   and a `shard_deployments.url` only if it is `https://<8 hex>.<that shard>.pages.dev`.
 - An unknown or removed slug gets a branded 404 page (`worker/src/notFound.js`).
+- (2026-12-07) Proxied demo responses get noindex, HSTS, nosniff,
+  Referrer-Policy and CSP `frame-ancestors 'self' https://web-express.com.ar
+  https://web-express-tracker.pages.dev` (`worker/src/headers.js`). An audit
+  found no surface framing a demo today (dashboard frames the component
+  showcase on pages.dev; TourDemo frames same-origin `/tours/`); the two
+  origins are ours and kept so a preview there works. A new embedder needs
+  its origin added. No full CSP (shared library.js, fonts, 3D).
   Real subdomains must be listed in the `PASSTHROUGH_SUBDOMAINS` wrangler var
   (`www` is always included) or they get that 404 too; anything that is not a
   single slug label still passes through to the `AAAA 100::` placeholder (522).

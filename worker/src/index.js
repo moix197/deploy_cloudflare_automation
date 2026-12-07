@@ -1,3 +1,4 @@
+import { addDemoSecurityHeaders } from './headers.js';
 import { demoNotFound } from './notFound.js';
 import { ownerLinkResponse } from './owner.js';
 import {
@@ -42,7 +43,7 @@ async function customNotFound(request, { origin, slug, url, fetchFn }) {
   return page.status === 200 ? new Response(page.body, { status: 404, headers: page.headers }) : null;
 }
 
-async function proxyToShard(request, { origin, slug, url, fetchFn }) {
+async function shardResponse(request, { origin, slug, url, fetchFn }) {
   const upstream = await fetchUpstream(request, upstreamUrl(origin, slug, url), fetchFn);
   if (upstream.status === 404) {
     const notFound = await customNotFound(request, { origin, slug, url, fetchFn });
@@ -51,6 +52,12 @@ async function proxyToShard(request, { origin, slug, url, fetchFn }) {
   const response = new Response(upstream.body, upstream);
   const location = response.headers.get('Location');
   if (location) response.headers.set('Location', publicLocation(location, { origin, slug, publicOrigin: url.origin }));
+  return response;
+}
+
+async function proxyToShard(request, target) {
+  const response = await shardResponse(request, target);
+  addDemoSecurityHeaders(response.headers);
   return response;
 }
 

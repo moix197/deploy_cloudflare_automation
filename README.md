@@ -333,7 +333,13 @@ redirects back to public paths. A slug with no placement gets a branded
 `www` and the names in the `PASSTHROUGH_SUBDOMAINS` wrangler var (comma-separated;
 add a name there whenever a real DNS record is added, then redeploy the Worker) pass
 through with `fetch(request)`, and so does any host when the D1 lookup fails (never
-cached); other methods on a demo get 405.
+cached); other methods on a demo get 405. Every proxied demo response gets
+`X-Robots-Tag: noindex, nofollow`, HSTS (1 year), `X-Content-Type-Options: nosniff`,
+`Referrer-Policy: strict-origin-when-cross-origin` and a CSP holding only
+`frame-ancestors 'self' https://web-express.com.ar https://web-express-tracker.pages.dev`
+(appended to any upstream CSP; `worker/src/headers.js`). No full CSP: it could
+break the shared `library.js`, fonts and 3D assets. Framing a demo from another
+of our origins means adding it there and redeploying the Worker.
 
 #### Demo-visit tracking
 
