@@ -107,10 +107,20 @@ redirects or shorteners: the Worker already sees every request.
   browser revisit with a bare 304 that has no Content-Type; factory-cli migration 0016): slug, `lead_id` copied from
   `demo_placements`, `at` (ISO UTC), `source` (`email` iff `e=1`, `whatsapp` iff `w=1`; factory-cli migration 0017 widens the CHECK), pathname,
   `cf.country`, `cf.asn`, `ua_class`, `is_owner`, `visitor_key` =
-  sha256(`VISIT_SALT|ip|UA`)[0..32]. Raw IPs are never stored.
-- D1 budget (100k rows written/day, free tier for good): at most one write per
+  sha256(`VISIT_SALT|slug|ip`)[0..32]. Raw IPs are never stored.
+- D1 budget (100k rows written/day, free tier for good; it is shared with the
+  CRM/outreach, so exhausting it breaks them): at most one write per
   visit, never per asset. Dedupe is a `WHERE NOT EXISTS` inside the INSERT
   (same slug + visitor_key in the last 30 min), so no extra read round trip.
+  (2026-12-07) The key used to include the User-Agent: a loop with random UAs
+  wrote one row per request. Now no client-sent header is in it (two people
+  behind one NAT on the same demo within 30 min count once; fine). On top,
+  `worker/src/visitLimit.js` caps recorded visits at 20 per 10 min per IPv4
+  address / IPv6 /64 per colo with a Cache API counter (free, no D1 access;
+  read-then-put, so approximate). Over the cap the page is still served; only
+  the write is skipped. The Workers rate-limit binding (`[[ratelimits]]`,
+  supported by our wrangler 4.124) was not used: it needs config + deploy-side
+  setup and its free-plan availability could not be confirmed locally.
 - Noise: `ua_class` scanner (mail link scanners and cloud ASNs: Google,
   Microsoft, Proofpoint, Mimecast, Barracuda, AWS, DigitalOcean, OVH, Hetzner,
   plus scanner UA tokens) wins over bot (empty UA, bot/crawler/headless/tool/
@@ -134,8 +144,9 @@ redirects or shorteners: the Worker already sees every request.
   `pnpm exec wrangler secret put OWNER_LINK_SECRET --config worker/wrangler.toml`,
   redeploy the Worker, then open
   `https://<any-demo>.web-express.com.ar/__wx-owner?k=<secret>` once per
-  browser/device. Changing `VISIT_SALT` changes every visitor_key (dedupe
-  restarts; harmless).
+  browser/device. Changing `VISIT_SALT` (or the key formula, as on
+  2026-12-07) changes every visitor_key (dedupe restarts; harmless: no query
+  reads visitor_key except the Worker's own dedupe/asset UPDATE).
 - Rejected: open-tracking pixels and redirect/shortener links (deliverability,
   scanners trigger them too); a D1 read before each insert (extra round trip
   for nothing); recording assets (rows/day).

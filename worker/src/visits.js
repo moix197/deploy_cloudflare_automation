@@ -1,7 +1,8 @@
 import { isOwnerRequest } from './owner.js';
 import { classifyVisitor, visitorKey, visitSource } from './visitor.js';
+import { visitWriteBudget } from './visitLimit.js';
 
-// A repeat page view by the same visitor inside this window is not a new visit.
+// A repeat page view from the same IP on the same demo inside this window is not a new visit.
 const DEDUPE_WINDOW_MS = 30 * 60 * 1000;
 // Long enough for the page's own assets to follow; a later asset is not this visit's.
 const MARKER_TTL_S = 120;
@@ -36,15 +37,19 @@ function responseKind(request, response) {
   return 'asset';
 }
 
-function requestVisitorKey(request, salt) {
-  return visitorKey({ salt, ip: request.headers.get('CF-Connecting-IP') ?? '', ua: request.headers.get('User-Agent') ?? '' });
+function clientIp(request) {
+  return request.headers.get('CF-Connecting-IP') ?? '';
 }
 
-async function describeVisit(request, url, env) {
+function requestVisitorKey(request, salt, slug) {
+  return visitorKey({ salt, slug, ip: clientIp(request) });
+}
+
+async function describeVisit(request, url, slug, env) {
   const ua = request.headers.get('User-Agent') ?? '';
   const asn = request.cf?.asn ?? null;
   return {
-    key: await requestVisitorKey(request, env.VISIT_SALT),
+    key: await requestVisitorKey(request, env.VISIT_SALT, slug),
     source: visitSource(url),
     path: url.pathname,
     country: request.cf?.country ?? null,
@@ -55,12 +60,15 @@ async function describeVisit(request, url, env) {
 }
 
 async function recordPageVisit({ request, url, slug, env, cache, now }) {
-  const v = await describeVisit(request, url, env);
+  const budget = await visitWriteBudget({ cache, baseDomain: env.DEMO_BASE_DOMAIN, salt: env.VISIT_SALT, ip: clientIp(request), now });
+  if (!budget.allowed()) return;
+  const v = await describeVisit(request, url, slug, env);
   const result = await env.DB.prepare(INSERT_VISIT_SQL).bind(
     slug, slug, now.toISOString(), v.source, v.path, v.country, v.asn, v.uaClass, v.isOwner, v.key,
     slug, v.key, dedupeCutoff(now),
   ).run();
   if (!result?.meta?.changes) return;
+  await budget.spend();
   const marker = new Response('', { headers: { 'Cache-Control': `max-age=${MARKER_TTL_S}` } });
   await cache.put(markerKey(env.DEMO_BASE_DOMAIN, slug, v.key), marker);
 }
@@ -68,7 +76,7 @@ async function recordPageVisit({ request, url, slug, env, cache, now }) {
 // Scanners usually fetch only the HTML; a browser follows with assets. The marker
 // keeps assets without a recent recorded page view from touching D1 at all.
 async function recordAssetLoaded({ request, slug, env, cache, now }) {
-  const key = await requestVisitorKey(request, env.VISIT_SALT);
+  const key = await requestVisitorKey(request, env.VISIT_SALT, slug);
   const marker = markerKey(env.DEMO_BASE_DOMAIN, slug, key);
   if (!(await cache.match(marker))) return;
   await cache.delete(marker);

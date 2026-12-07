@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import { handleRequest } from './index.js';
 import { demoSlugFromHost, passthroughSubdomains, publicLocation, upstreamOrigin, upstreamUrl } from './routing.js';
+import { VISIT_WRITE_LIMIT } from './visitLimit.js';
 
 const BASE = 'web-express.com.ar';
 const DEPLOYMENT = 'https://0123abcd.wx-demos-03.pages.dev';
@@ -351,4 +352,35 @@ test('a deduped page view (no row inserted) leaves no asset marker', async () =>
   await serve(demoRequest('/'), env, { cache });
   await serve(demoRequest('/img/a.webp'), env, { cache });
   assert.equal(runs.filter(isUpdate).length, 0);
+});
+
+test('rotating the User-Agent from one IP keeps the same visitor_key (dedupe cannot be bypassed)', async () => {
+  const { env, runs } = trackingEnv();
+  await serve(demoRequest('/', { 'User-Agent': `${CHROME_UA} r1` }), env);
+  await serve(demoRequest('/', { 'User-Agent': `${CHROME_UA} r2` }), env);
+  await serve(demoRequest('/', { 'CF-Connecting-IP': '198.51.100.1' }), env);
+  const keys = runs.filter(isInsert).map((run) => run.params[9]);
+  assert.equal(keys[0], keys[1]);
+  assert.notEqual(keys[0], keys[2]);
+  assert.deepEqual([runs[0].params[10], runs[0].params[11]], ['demo', keys[0]]);
+});
+
+test('past VISIT_WRITE_LIMIT recorded visits per IP, page views still get the page but skip D1', async () => {
+  const { env, runs } = trackingEnv();
+  const cache = fakeCache();
+  for (let i = 0; i < VISIT_WRITE_LIMIT + 5; i += 1) {
+    const response = await serve(demoRequest('/', { 'User-Agent': `${CHROME_UA} ${i}` }), env, { cache });
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), 'body');
+  }
+  assert.equal(runs.filter(isInsert).length, VISIT_WRITE_LIMIT);
+  await serve(demoRequest('/', { 'CF-Connecting-IP': '198.51.100.1' }), env, { cache });
+  assert.equal(runs.filter(isInsert).length, VISIT_WRITE_LIMIT + 1);
+});
+
+test('deduped page views (no row written) do not use up the visit-write budget', async () => {
+  const { env, runs } = trackingEnv({ run: async () => ({ meta: { changes: 0 } }) });
+  const cache = fakeCache();
+  for (let i = 0; i < VISIT_WRITE_LIMIT + 5; i += 1) await serve(demoRequest('/'), env, { cache });
+  assert.equal(runs.length, VISIT_WRITE_LIMIT + 5);
 });

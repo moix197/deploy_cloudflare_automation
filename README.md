@@ -343,9 +343,13 @@ D1 `demo_visits` (factory-cli `migrations/d1/0016_demo_visits.sql`): slug,
 `lead_id` (from `demo_placements`), time, `source` (`email` when the URL has
 `?e=1`, else `direct`), path, `cf.country`, `cf.asn`, `ua_class`
 (`browser`/`bot`/`scanner`, `worker/src/visitor.js`), `is_owner` and
-`visitor_key` (first 32 hex of sha256 of `VISIT_SALT|ip|UA`; the IP is never
-stored). The same visitor on the same demo within 30 min is not recorded
-again (deduped inside the INSERT). Assets are never recorded; the first asset
+`visitor_key` (first 32 hex of sha256 of `VISIT_SALT|slug|ip`; the IP is never
+stored, and no client-sent header goes in, so rotating the User-Agent cannot
+bypass dedupe). The same IP on the same demo within 30 min is not recorded
+again (deduped inside the INSERT). Each client network (an IPv4 address or an
+IPv6 /64) gets at most 20 recorded visits per 10 min per Cloudflare colo
+(`worker/src/visitLimit.js`, a Cache API counter: no D1 access); past that the
+page is still served, only the visit write is skipped. Assets are never recorded; the first asset
 from a visitor within 2 min of a recorded page view sets `asset_loaded = 1`
 (one UPDATE; assets without that Cache API marker never touch D1). Tracking
 runs in `ctx.waitUntil` and never changes or fails the response.

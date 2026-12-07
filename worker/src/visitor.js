@@ -31,7 +31,10 @@ export function visitSource(url) {
   return url.searchParams.get('w') === '1' ? 'whatsapp' : 'direct';
 }
 
-/** Salted, truncated hash of ip+UA: groups one visitor's requests without storing the IP. */
-export async function visitorKey({ salt, ip = '', ua = '' }) {
-  return (await sha256Hex(`${salt}|${ip}|${ua}`)).slice(0, VISITOR_KEY_LENGTH);
+/**
+ * Salted, truncated hash of slug+ip: groups one visitor's requests without storing the IP.
+ * No client-sent header goes in, so rotating the User-Agent cannot mint new keys (one D1 row each).
+ */
+export async function visitorKey({ salt, slug, ip = '' }) {
+  return (await sha256Hex(`${salt}|${slug}|${ip}`)).slice(0, VISITOR_KEY_LENGTH);
 }

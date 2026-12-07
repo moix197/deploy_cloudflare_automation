@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { classifyVisitor, visitorKey, visitSource } from './visitor.js';
+import { clientNetwork } from './visitLimit.js';
 
 const UA = {
   chromeDesktop: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -56,13 +57,23 @@ test('visitSource: email only for e=1', () => {
   assert.equal(source('?e=1&w=1'), 'email');
 });
 
-test('visitorKey: deterministic 32 hex, depends on salt/ip/ua, never contains the IP', async () => {
-  const visitor = { salt: 'salt', ip: '203.0.113.7', ua: UA.chromeDesktop };
+test('visitorKey: deterministic 32 hex, depends on salt/slug/ip only (never the UA), never contains the IP', async () => {
+  const visitor = { salt: 'salt', slug: 'demo', ip: '203.0.113.7' };
   const key = await visitorKey(visitor);
   assert.match(key, /^[0-9a-f]{32}$/);
   assert.equal(await visitorKey({ ...visitor }), key);
+  assert.equal(await visitorKey({ ...visitor, ua: UA.firefox }), key);
   assert.notEqual(await visitorKey({ ...visitor, salt: 'other' }), key);
+  assert.notEqual(await visitorKey({ ...visitor, slug: 'other' }), key);
   assert.notEqual(await visitorKey({ ...visitor, ip: '203.0.113.8' }), key);
-  assert.notEqual(await visitorKey({ ...visitor, ua: UA.firefox }), key);
   assert.ok(!key.includes(visitor.ip));
+});
+
+test('clientNetwork: IPv4 as is, IPv6 collapsed to its /64', () => {
+  assert.equal(clientNetwork('203.0.113.7'), '203.0.113.7');
+  assert.equal(clientNetwork('2001:db8:1:2:aaaa::1'), '2001:db8:1:2::/64');
+  assert.equal(clientNetwork('2001:DB8:1:2:ffff:ffff:ffff:ffff'), '2001:db8:1:2::/64');
+  assert.equal(clientNetwork('2001:db8::5'), '2001:db8:0:0::/64');
+  assert.equal(clientNetwork('::1'), '0:0:0:0::/64');
+  assert.equal(clientNetwork(''), '');
 });
