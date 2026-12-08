@@ -1,0 +1,2 @@
+# Manifest files are compared byte for byte with D1 rows (manifests verify): never convert their line endings.
+state/** -text

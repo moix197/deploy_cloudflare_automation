@@ -64,23 +64,26 @@ async function acquireWithBackoff(db, { shard, holder, now, sleep, leaseMs, wait
  * Runs `fn(lease)` while holding the shard's lease. `lease.renew()` extends
  * it (throwing `ShardLockLostError` if it was taken over) and `lease.guard`
  * is a SQL condition writes can embed so they only land while we still hold
- * it. `now`/`sleep`/`holder` are injectable for tests; real callers never
- * pass them.
+ * it. `lockKey` (default the shard) is the `shard_locks` row taken: the d1
+ * manifest store leases `d1:<shard>` (lockKeyFor). `now`/`sleep`/`holder` are
+ * injectable for tests; real callers never pass them.
  */
 export async function withShardLock(db, shard, fn, {
+  lockKey = shard,
   holder = newLockHolder(),
   now = Date.now,
   sleep = sleepMs,
   leaseMs = LOCK_LEASE_MS,
   waitMs = LOCK_WAIT_MS,
 } = {}) {
-  await acquireWithBackoff(db, { shard, holder, now, sleep, leaseMs, waitMs });
+  await acquireWithBackoff(db, { shard: lockKey, holder, now, sleep, leaseMs, waitMs });
   const lease = {
     shard,
+    lockKey,
     holder,
-    guard: { sql: 'EXISTS (SELECT 1 FROM shard_locks WHERE shard = ? AND holder = ?)', params: [shard, holder] },
+    guard: { sql: 'EXISTS (SELECT 1 FROM shard_locks WHERE shard = ? AND holder = ?)', params: [lockKey, holder] },
     async renew() {
-      if (!(await renewLease(db, { shard, holder, now: now(), leaseMs }))) throw new ShardLockLostError(shard);
+      if (!(await renewLease(db, { shard: lockKey, holder, now: now(), leaseMs }))) throw new ShardLockLostError(shard);
     },
   };
   try {
@@ -88,6 +91,6 @@ export async function withShardLock(db, shard, fn, {
   } finally {
     // A failed release is harmless (the lease expires on its own) and must
     // not mask fn's own result or error.
-    await releaseLease(db, { shard, holder }).catch(() => {});
+    await releaseLease(db, { shard: lockKey, holder }).catch(() => {});
   }
 }

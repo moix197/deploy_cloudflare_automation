@@ -96,6 +96,53 @@ Opt-in `--sharded` mode (default mode untouched):
 - The deployer waits (≤60 s, best effort) until a new deployment URL serves
   before recording it, since it answers 522 for a few seconds.
 
+## D1 manifest store (audit A6, 2026-12-08; files store active until switched)
+
+- factory-cli migration 0027: `demo_manifests` (one row per placed slug, the
+  file's record; `files` = compact JSON; largest ~183 KB) and
+  `shard_settings` (`manifest_store` = `files` | `d1`, default `files`).
+- The active store is D1 state (`manifestStoreState.js`), changed only by
+  `manifests use d1|files [--apply]` (`manifestSwitch.js`). Deploy/remove read
+  it before uploading and again under the shard lease
+  (`MANIFEST_STORE_CHANGED`). `DEMOS_MANIFEST_STORE` is only an assertion
+  (`MANIFEST_STORE_ENV_MISMATCH`, before any upload); unset follows D1;
+  no table or row = `files`. Why: a per-process flag let two runs use
+  different stores, and factory auto-skips stale neighbours.
+- `d1`: the row is upserted/deleted in the placement's lease-guarded batch
+  (`manifestStores.js`, `manifestRows.js`); the lease row is `d1:<shard>`.
+- Old code: `use d1` lands only if no `<shard>` lease is held and every live
+  placement has a row of its current deploy, and in the same batch holds
+  every `<shard>` lease row forever (holder `manifest-store-switch`). Code
+  without A6 can then never take a shard (`SHARD_LOCK_TIMEOUT`, nothing
+  deployed). `use files` holds every `d1:<shard>`, needs a complete export,
+  flips back and frees both sets. `use <active store> --apply` reconciles the
+  switch's lease rows with the active store (`sentinels.removed/asserted/
+  notHeld`): the recovery when a flip did not land and its release failed,
+  and the way to cover a shard added after the switch (run `manifests use d1
+  --apply` after raising SHARD_COUNT + `shards init`).
+- Stale neighbours explained by the other store raise
+  `MANIFEST_STORE_MISMATCH`; an unparseable row raises `MANIFEST_ROW_INVALID`
+  (slug named). Both ignore `--skip-stale`; factory never auto-skips them.
+  `SHARD_STATE_MISMATCH` stays the integrity check.
+- `deploy --sharded --plan`: the shard as the deploy would assemble it in
+  the active store; uploads and writes nothing (no lease); reports
+  `slugFiles.sameAsLive` (the dir is exactly the live build), the other
+  store's aggregate and each neighbour's file vs row, with a `note` that
+  those comparisons hold only until the first d1 deploy on the shard
+  (`shardPlan.js`).
+- `manifests backfill|verify|export|prune` (`manifestMigration.js`): the
+  placements are the list of truth; unplaced files/rows are `orphan`s,
+  reported, removed only by `prune --apply` (with the files store active,
+  orphan files are re-checked and deleted under their shard's lease).
+- `.gitattributes` `state/** -text`: with core.autocrlf=true a fresh
+  checkout would otherwise CRLF the manifests and break byte comparison
+  (adding it left the main checkout clean).
+- Residuals: no manifest history in D1 (nothing read the git history; roll a
+  demo back by redeploying an earlier build); a Pages upload followed by a
+  failed D1 batch leaves an orphan Pages deployment while the old one keeps
+  being served.
+- Operator runbook: factory-cli `.ai/data/demo-shards.md`.
+
 ## Demo-visit tracking (2026-11-17)
 
 Goal: see when a lead opens the demo link from a cold email
@@ -166,8 +213,8 @@ redirects or shorteners: the Worker already sees every request.
 - A demo's root `_headers`/`_redirects`/`functions` are ignored (they would
   only apply at the shard root).
 - Uploaded assets are referenced only by the latest shard deployment, so
-  the local manifests are the only record of what each shard serves. Deploys
-  must run from this checkout (`state/manifests` resolved from the package
+  the stored manifests are the only record of what each shard serves. With the
+  `files` store (default) deploys must run from this checkout (`state/manifests` resolved from the package
   root, never cwd); another machine or worktree without current files gets
   `SHARD_STATE_MISMATCH`, never a silent drop.
 - D1 is only the registry (`demo_placements`, `shard_locks`,

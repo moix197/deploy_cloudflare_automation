@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { MissingCredentialError } from '../errors.js';
+import { CliError, MissingCredentialError } from '../errors.js';
+import { MANIFEST_STORES } from '../lib/sharded/manifestStores.js';
 
 const PACKAGE_ROOT = join(fileURLToPath(import.meta.url), '..', '..', '..');
 const ENV_FILE_PATH = join(PACKAGE_ROOT, '.env');
@@ -65,4 +66,15 @@ export function resolveAuth(overrides = {}, { env = process.env, envFile = readE
  */
 export function resolveDemosDatabaseId(override, { env = process.env, envFile = readEnvFile() } = {}) {
   return resolveCredential('DEMOS_D1_DATABASE_ID', override, envFile, env);
+}
+
+/**
+ * The manifest store this run expects (`DEMOS_MANIFEST_STORE`: `files` | `d1`), or null when unset.
+ * Only an assertion: the active store is D1 state (`manifests use`). explicit arg → process.env →
+ * package .env; anything else is a typo worth stopping on.
+ */
+export function resolveExpectedManifestStore(override, { env = process.env, envFile = readEnvFile() } = {}) {
+  const value = [override, env.DEMOS_MANIFEST_STORE, envFile.DEMOS_MANIFEST_STORE].find((candidate) => !isBlank(candidate))?.trim() ?? null;
+  if (value !== null && !MANIFEST_STORES.includes(value)) throw new CliError(`DEMOS_MANIFEST_STORE must be one of ${MANIFEST_STORES.join(', ')} (got "${value}")`, 'INVALID_MANIFEST_STORE');
+  return value;
 }

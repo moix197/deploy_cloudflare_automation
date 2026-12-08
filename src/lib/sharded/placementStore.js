@@ -70,6 +70,6 @@ export function slugRemoveStatements({ lease, slug, deploymentUrl, updatedAt, sk
  * actually landed rather than silently matching nothing.
  */
 export async function commitUnderLease(db, lease, statements) {
-  const results = await db.batch([...statements, { sql: 'SELECT holder FROM shard_locks WHERE shard = ?', params: [lease.shard] }]);
+  const results = await db.batch([...statements, { sql: 'SELECT holder FROM shard_locks WHERE shard = ?', params: [lease.lockKey ?? lease.shard] }]);
   if (results.at(-1)[0]?.holder !== lease.holder) throw new ShardLockLostError(lease.shard);
 }
