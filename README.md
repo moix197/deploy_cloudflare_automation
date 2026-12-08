@@ -226,12 +226,14 @@ to git**: `state/manifests/<shard>/<slug>.json` =
 (and auto-committed, best effort, never pushed) only after a deploy is live,
 so a deploy never needs other demos' files. Never edit these files by hand.
 
-With `DEMOS_MANIFEST_STORE=d1` (env or package `.env`; default `files`) the
-same record is instead one row of D1 `demo_manifests` (factory-cli
-`0027_demo_manifests.sql`), written in the deploy's lease-guarded D1
-transaction; no file is written or committed and any checkout can deploy
-(`manifest` in the JSON output becomes `{ "store": "d1", "fingerprint": "…" }`).
-Switch and way back via `manifests` below.
+Once `manifests use d1 --apply` has run (the active store is D1 state,
+`shard_settings.manifest_store`, default `files`), the same record is instead
+one row of D1 `demo_manifests` (factory-cli `0027_demo_manifests.sql`),
+written in the deploy's lease-guarded D1 transaction; no file is written or
+committed and any checkout can deploy (`manifest` in the JSON output becomes
+`{ "store": "d1", "fingerprint": "…" }`). `DEMOS_MANIFEST_STORE` (env or
+package `.env`) is only an assertion: a value different from D1 aborts with
+`MANIFEST_STORE_ENV_MISMATCH` before uploading.
 
 The registry lives in factory-cli's D1 database (schema: factory-cli
 `migrations/d1/0008_demo_shards.sql`, `0009_shard_deployments.sql`,
@@ -313,27 +315,46 @@ shard without `/<slug>/…`, drops its placement and removes (and commits the
 removal of) its manifest file. Unknown slug → `PLACEMENT_NOT_FOUND`.
 `--skip-stale` and `skipped` as in deploy.
 
-### `manifests backfill|verify|export`
+### `deploy --sharded --plan`
 
 ```
-node bin/cloudflare-pages-deploy.js manifests backfill|verify|export [--apply] [--d1-database <id>] [--manifests-dir <dir>] --json
+node bin/cloudflare-pages-deploy.js deploy --dir <path> --slug <slug> --sharded --plan [--d1-database <id>] --json
 ```
 
-Moves the manifest records between `state/manifests` (or `--manifests-dir`)
-and D1 `demo_manifests`; never touches Pages, placements or locks. Dry run
-(or read only) unless `--apply`.
+Uploads and writes nothing (no lease): reports the active `store`, the
+`shard`, `aggregate` (files, hash, `withinPagesLimit`, `stale`), the other
+store's aggregate (`sameAsActive`), each neighbour's file vs row
+(`identical` / `differs` / `row missing` / `file missing` / `invalid row`)
+and the shard's current `shardDeployment`.
 
-- `backfill`: per file `insert` / `update` / `unchanged` / `skip` (+
-  `problem`: edited file, fingerprint or deployed_at differing from the
-  placement, no placement, offline), plus placements without a file. With
-  `--apply` each row is a compare-and-set on the placement's fingerprint +
-  `updated_at` (`result`: `written` / `conflict` / `error: …`). Mismatches
-  are reported, never fixed.
-- `verify`: `ok` when every row serializes to its file byte for byte and,
-  per shard, the aggregate manifest from files and from rows have the same
-  hash and verify clean.
+### `manifests backfill|verify|export|prune|use`
+
+```
+node bin/cloudflare-pages-deploy.js manifests backfill|verify|export|prune [--apply] [--d1-database <id>] [--manifests-dir <dir>] --json
+node bin/cloudflare-pages-deploy.js manifests use d1|files [--apply] [--d1-database <id>] --json
+```
+
+Never touch Pages or placements. Dry run (or read only) unless `--apply`.
+The placements are the list of truth: a file or row whose slug is not placed
+is an `orphan` (reported, never a failure).
+
+- `backfill`: per live placed slug `insert` / `update` / `unchanged` / `skip`
+  (+ `problem`: no file, edited file, fingerprint or deployed_at differing
+  from the placement). With `--apply` each row is a compare-and-set on the
+  placement's fingerprint + `updated_at` (`result`: `written` / `conflict` /
+  `error: …`). Mismatches are reported, never fixed.
+- `verify`: `ok` when every live placed slug's row serializes to its file
+  byte for byte and, per shard, the aggregate from files and from rows have
+  the same hash and verify clean.
 - `export`: rows that match their placement → files, one git commit;
-  files with no row are listed, never deleted.
+  `complete` when every placed slug's file equals its row.
+- `prune`: deletes orphan rows (only while still unplaced) and orphan files
+  (one commit).
+- `use d1`: refuses unless `verify` is ok; lands only if no shard lease is
+  held and every live placement still has a row of its current deploy, and
+  then holds every `<shard>` lease row forever so code without the D1 store
+  cannot deploy (`SHARD_LOCK_TIMEOUT`). `use files`: freezes d1 deploys,
+  refuses unless `export` is complete, flips back and frees the lease rows.
 
 #### Error codes (sharded)
 
@@ -348,6 +369,11 @@ and D1 `demo_manifests`; never touches Pages, placements or locks. Dry run
 | `SHARD_STATE_MISMATCH` | Another demo on the shard has a missing/stale manifest (local file, or with the `d1` store its `demo_manifests` row) (lists each; `--json` adds `details: {shard, stale: [{slug, leadId, problem}]}`); nothing was deployed — rebuild + redeploy the listed demo(s), or rerun with `--skip-stale=<those slugs>` to take them offline; never hand-edit |
 | `SHARD_SUBDOMAIN_MISMATCH` | A shard project is not served at `<name>.pages.dev` |
 | `INVALID_MANIFEST_STORE` | `DEMOS_MANIFEST_STORE` is neither `files` nor `d1` |
+| `MANIFEST_STORE_MISMATCH` | A neighbour's current deploy is recorded only in the other manifest store (two stores used at once); never skippable — run `manifests verify` |
+| `MANIFEST_ROW_INVALID` | A neighbour's `demo_manifests` row does not parse; never skippable |
+| `MANIFEST_STORE_ENV_MISMATCH` | `DEMOS_MANIFEST_STORE` differs from the active store in D1; nothing uploaded |
+| `MANIFEST_STORE_CHANGED` | The active store was switched while the deploy waited for the lease; rerun |
+| `MANIFEST_SWITCH_REFUSED` / `MANIFEST_SWITCH_BUSY` | `manifests use` preconditions failed, or a lease/placement changed meanwhile; nothing switched |
 | `FILE_TOO_LARGE` | A file is over Pages' 25 MiB limit |
 
 ### Routing Worker (`worker/`)

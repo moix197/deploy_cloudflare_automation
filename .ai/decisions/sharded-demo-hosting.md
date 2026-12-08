@@ -96,36 +96,44 @@ Opt-in `--sharded` mode (default mode untouched):
 - The deployer waits (≤60 s, best effort) until a new deployment URL serves
   before recording it, since it answers 522 for a few seconds.
 
-## D1 manifest store (audit A6, 2026-12-08; flag default OFF)
+## D1 manifest store (audit A6, 2026-12-08; files store active until switched)
 
-- `DEMOS_MANIFEST_STORE` = `files` (default, everything above unchanged) or
-  `d1` (`resolveManifestStore`: arg → process.env → package `.env`; any other
-  value throws `INVALID_MANIFEST_STORE`). factory-cli sets it in its own `.env`
-  and the child inherits it.
-- `d1`: each live slug's record (same fields as the file) is one row of
-  `demo_manifests` (factory-cli migration 0027; `files` = compact JSON). It is
-  upserted (deploy) or deleted (remove) inside the same lease-guarded batch as
-  the placement + `shard_deployments` (`manifestStores.js`,
-  `manifestRows.js`), so registry and manifest commit or fail together; no
-  file, no git commit, any checkout can deploy. Neighbours are read with one
-  `SELECT ... WHERE shard = ?` and verified with the same `manifestProblem`
-  (row files hash to its fingerprint, fingerprint/deployed_at equal the
-  placement): `SHARD_STATE_MISMATCH` is kept only as that integrity check
-  (`no manifest row in D1`, a hand-edited row, or a placement changed by a
-  `files`-mode deploy while D1 rows were in use). `--skip-stale` unchanged.
-- Cost per deploy vs `files`: +1 row written (+ its shard index entry), +one
-  row read per slug on the shard. Largest row ~183 KB (D1 row cap 2 MB).
-- No manifest history in D1: nothing ever read the git history of
-  `state/manifests`; a demo is rolled back by redeploying an earlier build.
-- Migration and the way back (`manifests` command, read-only or dry run unless
-  `--apply`; `--manifests-dir` points at another checkout's files):
-  `manifests backfill` (files → rows, compare-and-set on the placement's
-  fingerprint + updated_at, per slug; mismatches listed, never fixed),
-  `manifests verify` (each row serializes to its file byte for byte; per
-  shard, the aggregate from files and from rows hash the same and verify
-  clean; `ok`), `manifests export` (rows that match their placement → files,
-  one git commit; files without a row are only listed). Rollback = export,
-  then unset the flag. Operator runbook: factory-cli `.ai/data/demo-shards.md`.
+- factory-cli migration 0027: `demo_manifests` (one row per placed slug, the
+  file's record; `files` = compact JSON; largest ~183 KB) and
+  `shard_settings` (`manifest_store` = `files` | `d1`, default `files`).
+- The active store is D1 state (`manifestStoreState.js`), changed only by
+  `manifests use d1|files [--apply]` (`manifestSwitch.js`). Deploy/remove read
+  it before uploading and again under the shard lease
+  (`MANIFEST_STORE_CHANGED`). `DEMOS_MANIFEST_STORE` is only an assertion
+  (`MANIFEST_STORE_ENV_MISMATCH`, before any upload); unset follows D1;
+  no table or row = `files`. Why: a per-process flag let two runs use
+  different stores, and factory auto-skips stale neighbours.
+- `d1`: the row is upserted/deleted in the placement's lease-guarded batch
+  (`manifestStores.js`, `manifestRows.js`); the lease row is `d1:<shard>`.
+- Old code: `use d1` lands only if no `<shard>` lease is held and every live
+  placement has a row of its current deploy, and in the same batch holds
+  every `<shard>` lease row forever (holder `manifest-store-switch`). Code
+  without A6 can then never take a shard (`SHARD_LOCK_TIMEOUT`, nothing
+  deployed). `use files` holds every `d1:<shard>`, needs a complete export,
+  flips back and frees both sets.
+- Stale neighbours explained by the other store raise
+  `MANIFEST_STORE_MISMATCH`; an unparseable row raises `MANIFEST_ROW_INVALID`
+  (slug named). Both ignore `--skip-stale`; factory never auto-skips them.
+  `SHARD_STATE_MISMATCH` stays the integrity check.
+- `deploy --sharded --plan`: the shard as the deploy would assemble it in
+  the active store; uploads and writes nothing (no lease); compares the
+  other store's aggregate and each neighbour's file vs row (`shardPlan.js`).
+- `manifests backfill|verify|export|prune` (`manifestMigration.js`): the
+  placements are the list of truth; unplaced files/rows are `orphan`s,
+  reported, removed only by `prune --apply`.
+- `.gitattributes` `state/** -text`: with core.autocrlf=true a fresh
+  checkout would otherwise CRLF the manifests and break byte comparison
+  (adding it left the main checkout clean).
+- Residuals: no manifest history in D1 (nothing read the git history; roll a
+  demo back by redeploying an earlier build); a Pages upload followed by a
+  failed D1 batch leaves an orphan Pages deployment while the old one keeps
+  being served.
+- Operator runbook: factory-cli `.ai/data/demo-shards.md`.
 
 ## Demo-visit tracking (2026-11-17)
 

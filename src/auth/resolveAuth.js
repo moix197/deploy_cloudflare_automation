@@ -69,11 +69,12 @@ export function resolveDemosDatabaseId(override, { env = process.env, envFile = 
 }
 
 /**
- * Where live shard manifests are kept (`DEMOS_MANIFEST_STORE`): `files` (default) or `d1`.
- * explicit arg → process.env → package .env; anything else is a typo worth stopping on.
+ * The manifest store this run expects (`DEMOS_MANIFEST_STORE`: `files` | `d1`), or null when unset.
+ * Only an assertion: the active store is D1 state (`manifests use`). explicit arg → process.env →
+ * package .env; anything else is a typo worth stopping on.
  */
-export function resolveManifestStore(override, { env = process.env, envFile = readEnvFile() } = {}) {
-  const value = [override, env.DEMOS_MANIFEST_STORE, envFile.DEMOS_MANIFEST_STORE].find((candidate) => !isBlank(candidate))?.trim() ?? 'files';
-  if (!MANIFEST_STORES.includes(value)) throw new CliError(`DEMOS_MANIFEST_STORE must be one of ${MANIFEST_STORES.join(', ')} (got "${value}")`, 'INVALID_MANIFEST_STORE');
+export function resolveExpectedManifestStore(override, { env = process.env, envFile = readEnvFile() } = {}) {
+  const value = [override, env.DEMOS_MANIFEST_STORE, envFile.DEMOS_MANIFEST_STORE].find((candidate) => !isBlank(candidate))?.trim() ?? null;
+  if (value !== null && !MANIFEST_STORES.includes(value)) throw new CliError(`DEMOS_MANIFEST_STORE must be one of ${MANIFEST_STORES.join(', ')} (got "${value}")`, 'INVALID_MANIFEST_STORE');
   return value;
 }

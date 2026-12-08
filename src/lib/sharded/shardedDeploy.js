@@ -1,6 +1,6 @@
 import { resolve as resolvePath } from 'node:path';
 
-import { resolveAuth, resolveDemosDatabaseId, resolveManifestStore } from '../../auth/resolveAuth.js';
+import { resolveAuth, resolveDemosDatabaseId, resolveExpectedManifestStore } from '../../auth/resolveAuth.js';
 import { CliError, PlacementNotFoundError, ShardFileLimitError, ShardsFullError, ShardStateMismatchError, ShardSubdomainMismatchError } from '../../errors.js';
 import { cloudflareFetch } from '../cloudflareApi.js';
 import { ensureProject } from '../ensureProject.js';
@@ -9,7 +9,8 @@ import { walkAssets } from './assets.js';
 import { createD1Executor } from './d1.js';
 import { mergeSlugManifest, toSlugManifest } from './manifest.js';
 import { commitManifests, DEFAULT_MANIFESTS_DIR, toManifestRecord } from './manifestStore.js';
-import { createManifestStore } from './manifestStores.js';
+import { assertNoUnsafeStale, collectWith, createManifestStores, otherStoreKind } from './manifestStores.js';
+import { assertStoreStill, lockKeyFor, resolveActiveStore } from './manifestStoreState.js';
 import { createDeployment, uploadMissingAssets, upsertManifestHashes, waitUntilServing } from './pagesDirectUpload.js';
 import {
   commitUnderLease,
@@ -27,9 +28,9 @@ function noop() {}
 const isoNow = () => new Date().toISOString();
 
 /**
- * Credentials, the D1 executor, the Cloudflare client and the manifest store
- * (`manifestStore` = files | d1, default DEMOS_MANIFEST_STORE) shared by every
- * sharded operation. `db`/`cloudflareFetchFn`/`resolveAuthFn`/`lockOptions`/
+ * Credentials, the D1 executor, the Cloudflare client and both manifest stores
+ * shared by every sharded operation; `manifestStore` (default
+ * DEMOS_MANIFEST_STORE) is only the store the caller expects to be active. `db`/`cloudflareFetchFn`/`resolveAuthFn`/`lockOptions`/
  * `waitUntilServingFn`/`manifestsDir`/`commitManifestsFn` are injectable for
  * tests; real callers never pass them.
  */
@@ -48,8 +49,23 @@ export function shardedContext({
 }) {
   const auth = resolveAuthFn({ apiToken, accountId });
   const executor = db ?? createD1Executor({ ...auth, databaseId: resolveDemosDatabaseId(databaseId), cloudflareFetchFn });
-  const store = createManifestStore({ kind: resolveManifestStore(manifestStore), db: executor, manifestsDir, commitManifestsFn });
-  return { ...auth, db: executor, cloudflareFetchFn, lockOptions, waitUntilServingFn, manifestsDir, commitManifestsFn, store };
+  const stores = createManifestStores({ db: executor, manifestsDir, commitManifestsFn });
+  const expectedStore = resolveExpectedManifestStore(manifestStore);
+  return { ...auth, db: executor, cloudflareFetchFn, lockOptions, waitUntilServingFn, manifestsDir, commitManifestsFn, stores, expectedStore };
+}
+
+/** ctx plus the active store (D1 state, checked against the expected one) and the other one. */
+export async function withActiveStore(ctx) {
+  const kind = await resolveActiveStore(ctx.db, ctx.expectedStore);
+  return { ...ctx, store: ctx.stores[kind], other: ctx.stores[otherStoreKind(kind)] };
+}
+
+/** The shard lease of the active store (`<shard>` or `d1:<shard>`), with the store re-checked under it. */
+function withStoreLease(ctx, shard, fn) {
+  return withShardLock(ctx.db, shard, async (lease) => {
+    await assertStoreStill(ctx.db, ctx.store.kind);
+    return fn(lease);
+  }, { ...ctx.lockOptions, lockKey: lockKeyFor(ctx.store.kind, shard) });
 }
 
 /**
@@ -58,13 +74,15 @@ export function shardedContext({
  * offline) and returned in `skipped`; any other stale one throws SHARD_STATE_MISMATCH listing those.
  */
 async function loadOtherSlugs(ctx, lease, slug, { skipStale = [] } = {}) {
-  const { manifest, stale } = await ctx.store.collect(lease.shard, await readShardPlacements(ctx.db, lease.shard), slug);
+  const placements = await readShardPlacements(ctx.db, lease.shard);
+  const { manifest, stale } = await collectWith(ctx.store, lease.shard, placements, slug);
+  await assertNoUnsafeStale({ store: ctx.store, other: ctx.other, shard: lease.shard, placements, stale });
   const blocking = stale.filter((entry) => !skipStale.includes(entry.slug));
   if (blocking.length) throw new ShardStateMismatchError(lease.shard, blocking);
   return { manifest, skipped: stale };
 }
 
-async function pickShard(db, slug, fileCount) {
+export async function pickShard(db, slug, fileCount) {
   const placement = await getPlacement(db, slug);
   const shard = chooseShard({ placement, loads: placement ? {} : await readShardLoads(db), fileCount });
   if (!shard) throw new ShardsFullError(slug, fileCount);
@@ -139,7 +157,7 @@ async function publishSlug(ctx, lease, { slug, leadId, slugManifest, skipStale }
 export async function deploySharded({ dir, slug, leadId = null, skipStale = [], onProgress = noop, ...options } = {}) {
   validateSlug(slug);
   const absoluteDir = resolvePath(validateDir(dir));
-  const ctx = shardedContext(options);
+  const ctx = await withActiveStore(shardedContext(options));
   const assets = walkAssets(absoluteDir);
   const shard = await pickShard(ctx.db, slug, assets.length);
 
@@ -150,10 +168,10 @@ export async function deploySharded({ dir, slug, leadId = null, skipStale = [], 
   const slugManifest = toSlugManifest(slug, assets);
   // Timestamps let concurrent same-shard deploys show they ran one after the other.
   const lock = { requestedAt: isoNow() };
-  const { deployment, manifest, skipped } = await withShardLock(ctx.db, shard, (lease) => {
+  const { deployment, manifest, skipped } = await withStoreLease(ctx, shard, (lease) => {
     lock.acquiredAt = isoNow();
     return publishSlug(ctx, lease, { slug, leadId, slugManifest, skipStale });
-  }, ctx.lockOptions);
+  });
   lock.releasedAt = isoNow();
   return {
     status: 'deployed',
@@ -184,10 +202,10 @@ async function unpublishSlug(ctx, lease, slug, skipStale) {
  */
 export async function removeSharded({ slug, skipStale = [], ...options } = {}) {
   validateSlug(slug);
-  const ctx = shardedContext(options);
+  const ctx = await withActiveStore(shardedContext(options));
   const placement = await getPlacement(ctx.db, slug);
   if (!placement) throw new PlacementNotFoundError(slug);
-  const skipped = await withShardLock(ctx.db, placement.shard, (lease) => unpublishSlug(ctx, lease, slug, skipStale), ctx.lockOptions);
+  const skipped = await withStoreLease(ctx, placement.shard, (lease) => unpublishSlug(ctx, lease, slug, skipStale));
   return { status: 'removed', slug, shard: placement.shard, skipped };
 }
 

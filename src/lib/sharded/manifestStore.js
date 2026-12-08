@@ -2,8 +2,8 @@
 // store (default) the record is a local file committed to this repo,
 // `state/manifests/<shard>/<slug>.json`, and D1 keeps only its fingerprint (and
 // file count, deployed_at) in `demo_placements`; a file is written only after
-// its deploy is live. With DEMOS_MANIFEST_STORE=d1 the same record is a
-// `demo_manifests` row (manifestRows.js) and these files are no longer written.
+// its deploy is live. With the d1 store active (manifestStoreState.js) the same
+// record is a `demo_manifests` row (manifestRows.js) and these files are no longer written.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -60,6 +60,7 @@ export function removeManifestRecord(dir, shard, slug) {
 /** Why the stored manifest of a placed slug cannot be trusted, or null when it matches its placement. */
 export function manifestProblem(record, placement, missing = 'no local manifest') {
   if (!record) return missing;
+  if (record.invalid) return record.invalid;
   if (!placement.fingerprint) return 'no fingerprint in D1';
   const prefix = slugPrefix(placement.slug);
   if (!Object.keys(record.files).every((path) => path.startsWith(prefix))) return `paths outside ${prefix}`;
@@ -87,7 +88,7 @@ export function collectManifestFrom(recordOf, placements, exceptSlug, missing) {
     if (placement.slug === exceptSlug || placement.fingerprint === OFFLINE_FINGERPRINT) continue;
     const record = recordOf(placement.slug);
     const problem = manifestProblem(record, placement, missing);
-    if (problem) stale.push({ slug: placement.slug, leadId: placement.lead_id ?? null, problem });
+    if (problem) stale.push({ slug: placement.slug, leadId: placement.lead_id ?? null, problem, ...(record?.invalid ? { invalid: true } : {}) });
     else Object.assign(manifest, record.files);
   }
   return { manifest, stale };

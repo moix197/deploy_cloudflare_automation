@@ -1,5 +1,6 @@
 import { deploy } from '../../lib/deploy.js';
 import { deploySharded } from '../../lib/sharded/shardedDeploy.js';
+import { planSharded } from '../../lib/sharded/shardPlan.js';
 import { CliError } from '../../errors.js';
 
 // `--skip-stale=a,b`: the only stale neighbours this run may take offline.
@@ -9,7 +10,7 @@ export function parseSkipStale(args) {
 }
 
 function parseDeployArgs(args) {
-  const options = { sharded: args.includes('--sharded'), skipStale: parseSkipStale(args) };
+  const options = { sharded: args.includes('--sharded'), plan: args.includes('--plan'), skipStale: parseSkipStale(args) };
   for (let i = 0; i < args.length; i += 1) {
     if (args[i] === '--dir') options.dir = args[i + 1];
     if (args[i] === '--slug') options.slug = args[i + 1];
@@ -28,6 +29,10 @@ export async function deployCommand(args, { json } = {}) {
   const options = parseDeployArgs(args);
   if (!options.dir || !options.slug) {
     throw new CliError('deploy requires both --dir <path> and --slug <slug>', 'MISSING_ARGUMENT');
+  }
+  if (options.plan) {
+    if (!options.sharded) throw new CliError('--plan needs --sharded', 'MISSING_ARGUMENT');
+    return planSharded({ dir: options.dir, slug: options.slug, databaseId: options.databaseId });
   }
   if (options.sharded) return deployShardedCommand(options);
   const result = await deploy({ dir: options.dir, slug: options.slug });

@@ -198,11 +198,40 @@ export class ShardStateMismatchError extends CliError {
   constructor(shard, stale) {
     const problems = stale.map(({ slug, problem }) => `${slug}: ${problem}`);
     super(
-      `Refusing to deploy shard "${shard}": local manifests do not match D1 (${problems.join('; ')}). Rebuild + redeploy each listed demo from a machine whose state/manifests is current, or rerun with --skip-stale=<slug,...> to take exactly those offline — never deploy a shard from stale state`,
+      `Refusing to deploy shard "${shard}": stored manifests (state/manifests files or D1 demo_manifests rows, whichever store is active) do not match their D1 placement (${problems.join('; ')}). Rebuild + redeploy each listed demo, or rerun with --skip-stale=<slug,...> to take exactly those offline — never deploy a shard from stale state`,
       'SHARD_STATE_MISMATCH',
     );
     this.shard = shard;
     this.problems = problems;
     this.details = { shard, stale };
+  }
+}
+
+const describeStale = (stale) => stale.map(({ slug, problem }) => `${slug}: ${problem}`).join('; ');
+
+/** Stale entries the other manifest store explains: two stores in use at once. Never skippable. */
+export class ManifestStoreMismatchError extends CliError {
+  constructor(shard, stale, store) {
+    super(
+      `Refusing to deploy shard "${shard}": the active manifest store is "${store}" but these demos' current deploy is recorded only in the other store (${describeStale(stale)}). Something deployed with the other store; stop other deploys and run \`manifests verify\`. Never --skip-stale them`,
+      'MANIFEST_STORE_MISMATCH',
+    );
+    this.details = { shard, store, stale };
+  }
+}
+
+/** A demo_manifests row whose files are unreadable. Never skippable. */
+export class ManifestRowInvalidError extends CliError {
+  constructor(shard, stale) {
+    super(`Refusing to deploy shard "${shard}": unreadable D1 manifest rows (${describeStale(stale)}). Run \`manifests verify\`; restore the row with \`manifests backfill\` or redeploy the demo`, 'MANIFEST_ROW_INVALID');
+    this.details = { shard, stale };
+  }
+}
+
+/** DEMOS_MANIFEST_STORE (an assertion) differs from the store active in D1. */
+export class ManifestStoreEnvMismatchError extends CliError {
+  constructor(expected, active) {
+    super(`DEMOS_MANIFEST_STORE=${expected} but the active manifest store in D1 is "${active}": this run expected another store; fix the env (or switch with \`manifests use\`)`, 'MANIFEST_STORE_ENV_MISMATCH');
+    this.details = { expected, active };
   }
 }

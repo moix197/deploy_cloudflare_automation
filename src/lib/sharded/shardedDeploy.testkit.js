@@ -3,6 +3,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { deploySharded } from './shardedDeploy.js';
+import { createSqliteD1 } from './sqliteD1.testkit.js';
+
 export function jwt(expSeconds) {
   const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
   return `${part({ alg: 'none' })}.${part({ exp: expSeconds })}.sig`;
@@ -60,4 +63,18 @@ export async function withSites(sites, fn, { manifestStore = 'files' } = {}) {
   } finally {
     for (const dir of [...Object.values(dirs), manifestsDir]) rmSync(dir, { recursive: true, force: true });
   }
+}
+
+export const TEST_SHARD = 'wx-demos-01';
+
+/** alpha, beta, gamma deployed with the files store onto wx-demos-01 (the state before the switch). */
+export async function deployThreeWithFiles(dirs, state) {
+  const db = createSqliteD1();
+  const pages = fakePages();
+  const options = { db, resolveAuthFn: () => ({ apiToken: 't', accountId: 'acc' }), waitUntilServingFn: async () => true, cloudflareFetchFn: pages.cloudflareFetchFn, ...state };
+  for (const [key, slug] of [['a', 'alpha'], ['b', 'beta'], ['c', 'gamma']]) {
+    await db.query("INSERT OR IGNORE INTO demo_placements (slug, shard, lead_id, file_count, updated_at) VALUES (?, ?, NULL, 0, 'x')", [slug, TEST_SHARD]);
+    await deploySharded({ dir: dirs[key], slug, ...options });
+  }
+  return { db, pages, options, store: { db, manifestsDir: state.manifestsDir, commitManifestsFn: state.commitManifestsFn } };
 }

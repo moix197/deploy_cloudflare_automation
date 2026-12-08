@@ -1,7 +1,8 @@
-// Where the live per-slug manifests are kept (DEMOS_MANIFEST_STORE): `files` = state/manifests in this
-// checkout, written + git-committed after D1; `d1` = demo_manifests rows written in the same lease-guarded
-// D1 batch as the placement, so the registry and the manifest cannot drift and any checkout can deploy.
-import { collectManifestFrom, collectShardManifest, removeManifestRecord, writeManifestRecord } from './manifestStore.js';
+// The two places live per-slug manifests can be kept; which one is active is D1 state (manifestStoreState.js).
+// `files` = state/manifests in this checkout, written + git-committed after D1; `d1` = demo_manifests rows written
+// in the same lease-guarded D1 batch as the placement, so the registry and the manifest cannot drift.
+import { ManifestRowInvalidError, ManifestStoreMismatchError } from '../../errors.js';
+import { collectManifestFrom, manifestProblem, readManifestRecord, removeManifestRecord, writeManifestRecord } from './manifestStore.js';
 import { deleteManifestRow, readShardManifestRows, upsertManifestRow } from './manifestRows.js';
 
 export const MANIFEST_STORES = ['files', 'd1'];
@@ -9,7 +10,8 @@ export const MANIFEST_STORES = ['files', 'd1'];
 function filesStore({ manifestsDir, commitManifestsFn }) {
   return {
     kind: 'files',
-    collect: async (shard, placements, exceptSlug) => collectShardManifest(manifestsDir, shard, placements, exceptSlug),
+    missing: 'no local manifest',
+    lookup: async (shard) => (slug) => readManifestRecord(manifestsDir, shard, slug),
     liveStatements: () => [],
     removeStatements: () => [],
     afterLive(record) {
@@ -27,9 +29,10 @@ function filesStore({ manifestsDir, commitManifestsFn }) {
 function d1Store({ db }) {
   return {
     kind: 'd1',
-    async collect(shard, placements, exceptSlug) {
+    missing: 'no manifest row in D1',
+    async lookup(shard) {
       const rows = await readShardManifestRows(db, shard);
-      return collectManifestFrom((slug) => rows.get(slug) ?? null, placements, exceptSlug, 'no manifest row in D1');
+      return (slug) => rows.get(slug) ?? null;
     },
     liveStatements: (lease, record) => [upsertManifestRow(record, lease.guard)],
     removeStatements: (lease, slug) => [deleteManifestRow(slug, lease.guard)],
@@ -38,6 +41,36 @@ function d1Store({ db }) {
   };
 }
 
-export function createManifestStore({ kind, ...deps }) {
-  return kind === 'd1' ? d1Store(deps) : filesStore(deps);
+/** Both stores over the same D1 and checkout: `{files, d1}`. */
+export function createManifestStores(deps) {
+  return { files: filesStore(deps), d1: d1Store(deps) };
+}
+
+export const otherStoreKind = (kind) => (kind === 'd1' ? 'files' : 'd1');
+
+export async function collectWith(store, shard, placements, exceptSlug) {
+  return collectManifestFrom(await store.lookup(shard), placements, exceptSlug, store.missing);
+}
+
+/** Stale entries the other store explains: it holds exactly the placement's current deploy. */
+async function explainedByOther(other, shard, placements, stale) {
+  const recordOf = await other.lookup(shard);
+  const placementOf = new Map(placements.map((placement) => [placement.slug, placement]));
+  return stale.filter(({ slug }) => {
+    const record = recordOf(slug);
+    return record && !record.invalid && manifestProblem(record, placementOf.get(slug)) === null;
+  });
+}
+
+/**
+ * Stale neighbours no caller may skip: an unreadable row (MANIFEST_ROW_INVALID) or a slug whose deploy
+ * only the other store has (MANIFEST_STORE_MISMATCH: two stores were used at once). Ordinary stale
+ * entries are left to the SHARD_STATE_MISMATCH / --skip-stale rules.
+ */
+export async function assertNoUnsafeStale({ store, other, shard, placements, stale }) {
+  const invalid = stale.filter((entry) => entry.invalid);
+  if (invalid.length) throw new ManifestRowInvalidError(shard, invalid);
+  if (!stale.length) return;
+  const explained = await explainedByOther(other, shard, placements, stale);
+  if (explained.length) throw new ManifestStoreMismatchError(shard, explained, store.kind);
 }

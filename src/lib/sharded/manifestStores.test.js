@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 
 import { ShardLockLostError, ShardStateMismatchError } from '../../errors.js';
+import { backfillManifests } from './manifestMigration.js';
 import { fingerprintOf } from './manifestStore.js';
 import { deploySharded, removeSharded } from './shardedDeploy.js';
 import { fakePages, withSites } from './shardedDeploy.testkit.js';
@@ -14,6 +15,7 @@ const withD1Sites = (sites, fn) => withSites(sites, fn, { manifestStore: 'd1' })
 
 function setup(state) {
   const db = createSqliteD1();
+  if (state.manifestStore === 'd1') db.raw.exec("UPDATE shard_settings SET value = 'd1' WHERE key = 'manifest_store'");
   const pages = fakePages();
   return { db, pages, options: { db, resolveAuthFn, waitUntilServingFn, cloudflareFetchFn: pages.cloudflareFetchFn, ...state } };
 }
@@ -126,4 +128,59 @@ test('files store (flag off) writes no demo_manifests rows', () =>
     assert.equal(result.manifest.committed, false);
     assert.deepEqual(await db.query('SELECT * FROM demo_manifests'), []);
     assert.deepEqual(readdirSync(state.manifestsDir), ['wx-demos-01']);
+  }));
+
+const setActive = (db, store) => db.raw.exec(`UPDATE shard_settings SET value = '${store}' WHERE key = 'manifest_store'`);
+
+/**
+ * alpha and beta on wx-demos-01, both stores in step (files deploys + backfill); then beta is redeployed with `rogue` (bypassing the
+ * switch, as code reading another store would) and alpha's redeploy runs with `active`.
+ */
+async function twoStoresAtOnce(state, { a, b, b2 }, { active, rogue }) {
+  const { db, pages, options } = setup(state);
+  const run = (store, dir, slug, extra = {}) => {
+    setActive(db, store);
+    return deploySharded({ dir, slug, ...options, manifestStore: store, ...extra });
+  };
+  await run('files', a, 'alpha');
+  await db.query("INSERT INTO demo_placements (slug, shard, lead_id, file_count, updated_at) VALUES ('beta', 'wx-demos-01', 2, 0, 'x')");
+  await run('files', b, 'beta');
+  await backfillManifests({ db, manifestsDir: state.manifestsDir, apply: true });
+  await run(rogue, b2, 'beta');
+  const before = pages.deployments.length;
+  const error = await run(active, a, 'alpha', { skipStale: ['beta'] }).catch((caught) => caught);
+  assert.equal(pages.deployments.length, before);
+  return error;
+}
+
+const rogueSites = { a: { 'index.html': 'A' }, b: { 'index.html': 'B' }, b2: { 'index.html': 'B v2' } };
+
+test('scenario A: d1 active, a neighbour redeployed with the files store -> MANIFEST_STORE_MISMATCH, never skipped', () =>
+  withSites(rogueSites, async (dirs, state) => {
+    const error = await twoStoresAtOnce(state, dirs, { active: 'd1', rogue: 'files' });
+    assert.equal(error.code, 'MANIFEST_STORE_MISMATCH');
+    assert.deepEqual(error.details.stale.map(({ slug }) => slug), ['beta']);
+    assert.equal(error.details.store, 'd1');
+  }));
+
+test('scenario B: files active, a neighbour redeployed with the d1 store -> MANIFEST_STORE_MISMATCH, never skipped', () =>
+  withSites(rogueSites, async (dirs, state) => {
+    const error = await twoStoresAtOnce(state, dirs, { active: 'files', rogue: 'd1' });
+    assert.equal(error.code, 'MANIFEST_STORE_MISMATCH');
+    assert.equal(error.details.store, 'files');
+  }));
+
+test('d1 store: an unreadable row aborts with MANIFEST_ROW_INVALID naming it, even when listed in skipStale', () =>
+  withD1Sites({ a: { 'index.html': 'A' }, b: { 'index.html': 'B' } }, async ({ a, b }, state) => {
+    const { db, pages, options } = setup(state);
+    await deploySharded({ dir: a, slug: 'alpha', ...options });
+    await db.query("INSERT INTO demo_placements (slug, shard, lead_id, file_count, updated_at) VALUES ('beta', 'wx-demos-01', NULL, 0, 'x')");
+    await deploySharded({ dir: b, slug: 'beta', ...options });
+    await db.query("UPDATE demo_manifests SET files = 'not json' WHERE slug = 'beta'");
+    const before = pages.deployments.length;
+    const error = await deploySharded({ dir: a, slug: 'alpha', skipStale: ['beta'], ...options }).catch((caught) => caught);
+    assert.equal(error.code, 'MANIFEST_ROW_INVALID');
+    assert.equal(error.details.stale[0].slug, 'beta');
+    assert.match(error.details.stale[0].problem, /^invalid manifest row/);
+    assert.equal(pages.deployments.length, before);
   }));

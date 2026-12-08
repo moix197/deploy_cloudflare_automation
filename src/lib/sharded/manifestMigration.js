@@ -1,7 +1,8 @@
-// Moving the live manifests between state/manifests files and D1 demo_manifests (A6): backfill
-// (files → rows, dry run by default), verify (rows reproduce the files byte for byte and every shard's
-// aggregate), export (rows → files, the way back to DEMOS_MANIFEST_STORE=files). None of them touches
-// Pages, placements or locks.
+// Moving the live manifests between state/manifests files and D1 demo_manifests (A6). The placements are the
+// list of truth: every live (not offline) placed slug is checked on both sides; a file or row whose slug has no
+// placement is an `orphan` (reported, never a failure; `prune` removes them). backfill (files → rows), verify
+// (rows reproduce the files byte for byte and every shard's aggregate), export (rows → files, the way back),
+// prune. Dry run / read only unless `apply`. None of them touches Pages, placements or locks.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -12,10 +13,11 @@ import {
   manifestFilePath,
   manifestProblem,
   OFFLINE_FINGERPRINT,
+  removeManifestRecord,
   serializeManifestRecord,
   writeManifestRecord,
 } from './manifestStore.js';
-import { placementMatchGuard, readAllManifestRows, upsertManifestRow } from './manifestRows.js';
+import { deleteOrphanRow, placementMatchGuard, readAllManifestRows, upsertManifestRow } from './manifestRows.js';
 
 const PLACEMENT_COLUMNS = 'slug, shard, lead_id, fingerprint, file_count, updated_at';
 
@@ -36,34 +38,53 @@ export function readManifestFiles(dir) {
     }));
 }
 
-/** Why a file cannot be backfilled as-is (never fixed silently), or null. */
-function fileProblem({ shard, slug, record }, placement) {
-  if (record.slug !== slug || record.shard !== shard) return `file says ${record.shard}/${record.slug}`;
-  if (!placement) return 'no placement in D1';
-  if (placement.shard !== shard) return `placed on ${placement.shard}`;
-  if (placement.fingerprint === OFFLINE_FINGERPRINT) return 'placement is offline';
-  return manifestProblem(record, placement);
+const isLive = (placement) => placement.fingerprint !== OFFLINE_FINGERPRINT;
+const where = ({ shard, slug }) => ({ shard, slug });
+
+/** Per live placement its file and row (null when absent); offline placements; files and rows with no placement. */
+export function splitByPlacement({ files, rows, placements }) {
+  const fileOf = new Map(files.map((file) => [file.slug, file]));
+  const rowOf = new Map(rows.map((row) => [row.slug, row]));
+  const placed = new Set(placements.map((placement) => placement.slug));
+  return {
+    live: placements.filter(isLive).map((placement) => ({ placement, file: fileOf.get(placement.slug) ?? null, row: rowOf.get(placement.slug) ?? null })),
+    offline: placements.filter((placement) => !isLive(placement)).map(where),
+    orphans: { files: files.filter(({ slug }) => !placed.has(slug)).map(where), rows: rows.filter(({ slug }) => !placed.has(slug)).map(where) },
+  };
 }
 
-function backfillEntry(file, placement, row) {
-  const base = { slug: file.slug, shard: file.shard, bytes: Buffer.byteLength(file.raw), fileCount: file.record.fileCount };
-  const problem = fileProblem(file, placement);
-  if (problem) return { ...base, action: 'skip', problem, fileFingerprint: file.record.fingerprint, d1Fingerprint: placement?.fingerprint ?? null };
-  if (row && serializeManifestRecord(row) === file.raw) return { ...base, action: 'unchanged' };
-  return { ...base, action: row ? 'update' : 'insert' };
+async function readState(db, manifestsDir) {
+  const files = readManifestFiles(manifestsDir);
+  const rows = await readAllManifestRows(db);
+  const placements = await readAllPlacements(db);
+  return { files, rows, placements, ...splitByPlacement({ files, rows, placements }) };
 }
 
 const countBy = (entries, key) => entries.reduce((counts, entry) => ({ ...counts, [entry[key]]: (counts[entry[key]] ?? 0) + 1 }), {});
+const orphanCounts = (orphans) => ({ orphanFiles: orphans.files.length, orphanRows: orphans.rows.length });
+const isRowOf = (row, raw) => Boolean(row) && !row.invalid && serializeManifestRecord(row) === raw;
 
-/** Pure: what the backfill would do per file, plus placements that have no file. */
-export function planBackfill({ files, placements, rows }) {
-  const placementOf = new Map(placements.map((placement) => [placement.slug, placement]));
-  const rowOf = new Map(rows.map((row) => [row.slug, row]));
-  const fileSlugs = new Set(files.map((file) => file.slug));
-  const entries = files.map((file) => backfillEntry(file, placementOf.get(file.slug), rowOf.get(file.slug)));
-  const withoutFile = placements.filter((placement) => !fileSlugs.has(placement.slug))
-    .map(({ slug, shard, fingerprint }) => ({ slug, shard, problem: fingerprint === OFFLINE_FINGERPRINT ? 'placement is offline' : 'placement without manifest file' }));
-  return { entries, withoutFile, summary: { files: files.length, placements: placements.length, ...countBy(entries, 'action'), withoutFile: withoutFile.length } };
+/** Why a placed slug's file cannot be backfilled as-is (never fixed silently), or null. */
+function fileProblem(file, placement) {
+  if (!file) return 'no manifest file';
+  if (file.record.slug !== file.slug || file.record.shard !== file.shard) return `file says ${file.record.shard}/${file.record.slug}`;
+  if (placement.shard !== file.shard) return `placed on ${placement.shard}`;
+  return manifestProblem(file.record, placement);
+}
+
+function backfillEntry({ placement, file, row }) {
+  const base = { slug: placement.slug, shard: placement.shard, bytes: file ? Buffer.byteLength(file.raw) : 0, fileCount: placement.file_count };
+  const problem = fileProblem(file, placement);
+  if (problem) return { ...base, action: 'skip', problem, fileFingerprint: file?.record.fingerprint ?? null, d1Fingerprint: placement.fingerprint };
+  if (isRowOf(row, file.raw)) return { ...base, action: 'unchanged' };
+  return { ...base, action: row ? 'update' : 'insert' };
+}
+
+/** Pure: what the backfill would do per live placed slug, plus offline placements and orphans. */
+export function planBackfill(state) {
+  const { live, offline, orphans } = splitByPlacement(state);
+  const entries = live.map(backfillEntry);
+  return { entries, offline, orphans, summary: { placements: state.placements.length, ...countBy(entries, 'action'), offline: offline.length, ...orphanCounts(orphans) } };
 }
 
 /** One compare-and-set per slug, so a deploy that lands in between makes that slug a conflict, not an overwrite. */
@@ -79,20 +100,23 @@ async function writeBackfillRow(db, record) {
 
 /** Dry run unless `apply`; only `insert`/`update` entries are written. */
 export async function backfillManifests({ db, manifestsDir, apply = false }) {
-  const files = readManifestFiles(manifestsDir);
-  const plan = planBackfill({ files, placements: await readAllPlacements(db), rows: await readAllManifestRows(db) });
+  const state = await readState(db, manifestsDir);
+  const plan = planBackfill(state);
   if (!apply) return { mode: 'dry-run', ...plan };
-  const recordOf = new Map(files.map((file) => [file.slug, file.record]));
+  const recordOf = new Map(state.files.map((file) => [file.slug, file.record]));
   for (const entry of plan.entries.filter(({ action }) => action === 'insert' || action === 'update')) {
     entry.result = await writeBackfillRow(db, recordOf.get(entry.slug));
   }
   return { mode: 'apply', ...plan, summary: { ...plan.summary, results: countBy(plan.entries.filter((entry) => entry.result), 'result') } };
 }
 
-function compareSlug(slug, file, row) {
-  if (!row) return { slug, shard: file.shard, result: 'row missing' };
-  if (!file) return { slug, shard: row.shard, result: 'file missing' };
-  return { slug, shard: file.shard, result: serializeManifestRecord(row) === file.raw ? 'identical' : 'differs' };
+function compareSlug({ placement, file, row }) {
+  const base = { slug: placement.slug, shard: placement.shard };
+  if (row?.invalid) return { ...base, result: 'invalid', problem: row.invalid };
+  if (!row && !file) return { ...base, result: 'both missing' };
+  if (!row) return { ...base, result: 'row missing' };
+  if (!file) return { ...base, result: 'file missing' };
+  return { ...base, result: isRowOf(row, file.raw) ? 'identical' : 'differs' };
 }
 
 const aggregate = ({ manifest, stale }) => ({ files: Object.keys(manifest).length, hash: fingerprintOf(manifest), stale: stale.map(({ slug, problem }) => `${slug}: ${problem}`) });
@@ -104,45 +128,54 @@ function compareShard(shard, placements, manifestsDir, rowOf) {
   return { shard, slugs: placements.length, match, files: fromFiles, d1: fromD1 };
 }
 
-/** Read only: per slug, the row serializes to the file's exact bytes; per shard, both aggregates hash the same and verify clean. */
+/** Read only: per live placed slug, its row serializes to its file's exact bytes; per shard, both aggregates hash the same and verify clean. */
 export async function verifyManifests({ db, manifestsDir }) {
-  const files = readManifestFiles(manifestsDir);
-  const rows = await readAllManifestRows(db);
-  const placements = await readAllPlacements(db);
-  const fileOf = new Map(files.map((file) => [file.slug, file]));
+  const { rows, placements, live, offline, orphans } = await readState(db, manifestsDir);
+  const slugs = live.map(compareSlug);
   const rowOf = new Map(rows.map((row) => [row.slug, row]));
-  const slugs = [...new Set([...fileOf.keys(), ...rowOf.keys()])].sort().map((slug) => compareSlug(slug, fileOf.get(slug), rowOf.get(slug)));
   const shardNames = [...new Set(placements.map((placement) => placement.shard))].sort();
   const shards = shardNames.map((shard) => compareShard(shard, placements.filter((placement) => placement.shard === shard), manifestsDir, rowOf));
   const mismatched = slugs.filter(({ result }) => result !== 'identical');
   const ok = !mismatched.length && shards.every(({ match }) => match);
-  return { ok, summary: { slugs: slugs.length, ...countBy(slugs, 'result'), shards: shards.length, shardsMatching: shards.filter(({ match }) => match).length }, mismatched, shards };
+  const summary = { slugs: slugs.length, ...countBy(slugs, 'result'), shards: shards.length, shardsMatching: shards.filter(({ match }) => match).length, offline: offline.length, ...orphanCounts(orphans) };
+  return { ok, summary, mismatched, offline, orphans, shards };
 }
 
-function exportEntry(row, placement, manifestsDir) {
-  const base = { slug: row.slug, shard: row.shard };
-  const problem = !placement ? 'no placement in D1' : manifestProblem(row, placement, null);
+function exportEntry({ placement, row }, manifestsDir) {
+  const base = { slug: placement.slug, shard: placement.shard };
+  const problem = row ? manifestProblem(row, placement) : 'no manifest row in D1';
   if (problem) return { ...base, action: 'skip', problem };
   const path = manifestFilePath(manifestsDir, row.shard, row.slug);
   const current = existsSync(path) ? readFileSync(path, 'utf8') : null;
   return { ...base, action: current === serializeManifestRecord(row) ? 'unchanged' : 'write' };
 }
 
+/** True when every live placed slug's file already equals its row (what `manifests use files` requires). */
+export const exportComplete = (result) => result.entries.every(({ action }) => action === 'unchanged');
+
 /**
- * D1 rows → state/manifests files (the way back to DEMOS_MANIFEST_STORE=files): rows that still match
- * their placement are written, then committed once. Files with no row are listed, never deleted.
+ * D1 rows → state/manifests files (the way back to the files store): rows that match their placement are
+ * written, then committed once. Orphans are listed, never touched (`prune`).
  */
 export async function exportManifests({ db, manifestsDir, commitManifestsFn, apply = false }) {
-  const rows = await readAllManifestRows(db);
-  const placementOf = new Map((await readAllPlacements(db)).map((placement) => [placement.slug, placement]));
-  const entries = rows.map((row) => exportEntry(row, placementOf.get(row.slug), manifestsDir));
-  const rowSlugs = new Set(rows.map((row) => row.slug));
-  const filesWithoutRow = readManifestFiles(manifestsDir).filter((file) => !rowSlugs.has(file.slug)).map(({ shard, slug }) => ({ shard, slug }));
-  const result = { mode: apply ? 'apply' : 'dry-run', summary: { rows: rows.length, ...countBy(entries, 'action'), filesWithoutRow: filesWithoutRow.length }, entries, filesWithoutRow };
-  if (!apply) return result;
+  const { rows, live, offline, orphans } = await readState(db, manifestsDir);
+  const entries = live.map((entry) => exportEntry(entry, manifestsDir));
+  const result = { mode: apply ? 'apply' : 'dry-run', summary: { placed: live.length, ...countBy(entries, 'action'), offline: offline.length, ...orphanCounts(orphans) }, entries, offline, orphans };
+  if (!apply) return { ...result, complete: exportComplete(result) };
   const rowOf = new Map(rows.map((row) => [row.slug, row]));
   const written = entries.filter(({ action }) => action === 'write');
   for (const entry of written) writeManifestRecord(manifestsDir, rowOf.get(entry.slug));
   const committed = written.length ? commitManifestsFn(manifestsDir, `Manifest: export ${written.length} from D1`) : false;
+  return { ...result, committed, complete: entries.every(({ action }) => action !== 'skip') };
+}
+
+/** Removes orphan rows (guarded: only while still unplaced) and orphan files (one commit). Dry run unless `apply`. */
+export async function pruneManifests({ db, manifestsDir, commitManifestsFn, apply = false }) {
+  const { orphans } = await readState(db, manifestsDir);
+  const result = { mode: apply ? 'apply' : 'dry-run', summary: orphanCounts(orphans), orphans };
+  if (!apply) return result;
+  if (orphans.rows.length) await db.batch(orphans.rows.map(({ slug }) => deleteOrphanRow(slug)));
+  for (const { shard, slug } of orphans.files) removeManifestRecord(manifestsDir, shard, slug);
+  const committed = orphans.files.length ? commitManifestsFn(manifestsDir, `Manifest: prune ${orphans.files.length} unplaced`) : false;
   return { ...result, committed };
 }
