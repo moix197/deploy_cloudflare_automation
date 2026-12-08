@@ -3,14 +3,14 @@
   "shard": "wx-demos-08",
   "leadId": 462,
   "fileCount": 75,
-  "fingerprint": "d8f6cae813b0e8757278a843e51951215fbaea08201c330c3dab5b03afedc38f",
-  "deployedAt": "2026-12-05T19:52:22.098Z",
-  "deploymentUrl": "https://06861081.wx-demos-08.pages.dev",
+  "fingerprint": "f71e8e0d73d0e914689950fb5b5c110ffc82f7efb2a4be9218e3003115feb0d4",
+  "deployedAt": "2026-12-08T15:11:42.739Z",
+  "deploymentUrl": "https://a38b45d3.wx-demos-08.pages.dev",
   "files": {
     "/ejemplo-odontologia/contacto/index.html": "491f2d7a177534d4a571050586a13c88",
     "/ejemplo-odontologia/content.json": "3bb3cadb15aabcd22ad996ac2f753b54",
     "/ejemplo-odontologia/equipo/index.html": "e638ec566ac00618ef61473d00f88db0",
-    "/ejemplo-odontologia/images.json": "4187e365faa7d7323c8b8b23ab6ac663",
+    "/ejemplo-odontologia/images.json": "fd0ed424d00a62dcaed020af37aab398",
     "/ejemplo-odontologia/img/092259073859-1024.avif": "def13090235ff42faa86d5aca5b9f9ae",
     "/ejemplo-odontologia/img/092259073859-1024.webp": "4ade3dc4cd440a7cbc8774dc44fe5cd5",
     "/ejemplo-odontologia/img/092259073859-480.avif": "92c0d708432873334fdc53d0cf931945",
@@ -79,7 +79,7 @@
     "/ejemplo-odontologia/img/f8aa65ba470b-960.avif": "890277127080b24f7139db720964a99e",
     "/ejemplo-odontologia/img/f8aa65ba470b-960.webp": "86427b188db2cd874305e1da733da4a0",
     "/ejemplo-odontologia/index.html": "991cd8fbba7aa029c284145eedee193e",
-    "/ejemplo-odontologia/theme.json": "5bff5ef99b08ecfbc549133c7fda9a2c",
+    "/ejemplo-odontologia/theme.json": "f1cad4a64a453bd1077ba7fa5a2b399d",
     "/ejemplo-odontologia/tratamientos/index.html": "a6fe6a0dc8da6833ed01daae9511f2cf",
     "/ejemplo-odontologia/turnos/index.html": "bab7d90aeb3e963305917f3e0b77f8e7"
   }
