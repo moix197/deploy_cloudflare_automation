@@ -1,7 +1,9 @@
-// Each live demo's Pages manifest is a local file committed to this repo,
-// `state/manifests/<shard>/<slug>.json`; D1 keeps only its fingerprint (and
-// file count, deployed_at) in `demo_placements`, so a deploy writes ~2 D1 rows
-// instead of one per file. A file is written only after its deploy is live.
+// A live demo's Pages manifest record + its fingerprint check. With the files
+// store (default) the record is a local file committed to this repo,
+// `state/manifests/<shard>/<slug>.json`, and D1 keeps only its fingerprint (and
+// file count, deployed_at) in `demo_placements`; a file is written only after
+// its deploy is live. With DEMOS_MANIFEST_STORE=d1 the same record is a
+// `demo_manifests` row (manifestRows.js) and these files are no longer written.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -36,12 +38,17 @@ export function readManifestRecord(dir, shard, slug) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
+/** The exact bytes of a manifest file: D1 rows must reproduce them (`manifests verify`). */
+export function serializeManifestRecord(record) {
+  return `${JSON.stringify(record, null, 2)}\n`;
+}
+
 /** Temp file + rename, so a crash never leaves a half-written manifest. */
 export function writeManifestRecord(dir, record) {
   const path = manifestFilePath(dir, record.shard, record.slug);
   mkdirSync(dirname(path), { recursive: true });
   const temp = `${path}.${process.pid}.tmp`;
-  writeFileSync(temp, `${JSON.stringify(record, null, 2)}\n`);
+  writeFileSync(temp, serializeManifestRecord(record));
   renameSync(temp, path);
   return path;
 }
@@ -50,9 +57,9 @@ export function removeManifestRecord(dir, shard, slug) {
   rmSync(manifestFilePath(dir, shard, slug), { force: true });
 }
 
-/** Why the local manifest of a placed slug cannot be trusted, or null when it matches D1. */
-export function manifestProblem(record, placement) {
-  if (!record) return 'no local manifest';
+/** Why the stored manifest of a placed slug cannot be trusted, or null when it matches its placement. */
+export function manifestProblem(record, placement, missing = 'no local manifest') {
+  if (!record) return missing;
   if (!placement.fingerprint) return 'no fingerprint in D1';
   const prefix = slugPrefix(placement.slug);
   if (!Object.keys(record.files).every((path) => path.startsWith(prefix))) return `paths outside ${prefix}`;
@@ -69,21 +76,26 @@ export function manifestProblem(record, placement) {
 export const OFFLINE_FINGERPRINT = 'offline';
 
 /**
- * The shard's manifest without `exceptSlug`, built from the local files of every
- * other live slug placed on it, plus every slug whose file is missing or stale
- * (`{slug, leadId, problem}`).
+ * The shard's manifest without `exceptSlug`, built from the stored record (`recordOf(slug)`,
+ * null = none) of every other live slug placed on it, plus every slug whose record is missing
+ * or stale (`{slug, leadId, problem}`).
  */
-export function collectShardManifest(dir, shard, placements, exceptSlug) {
+export function collectManifestFrom(recordOf, placements, exceptSlug, missing) {
   const manifest = {};
   const stale = [];
   for (const placement of placements) {
     if (placement.slug === exceptSlug || placement.fingerprint === OFFLINE_FINGERPRINT) continue;
-    const record = readManifestRecord(dir, shard, placement.slug);
-    const problem = manifestProblem(record, placement);
+    const record = recordOf(placement.slug);
+    const problem = manifestProblem(record, placement, missing);
     if (problem) stale.push({ slug: placement.slug, leadId: placement.lead_id ?? null, problem });
     else Object.assign(manifest, record.files);
   }
   return { manifest, stale };
+}
+
+/** collectManifestFrom over the local files `state/manifests/<shard>/<slug>.json`. */
+export function collectShardManifest(dir, shard, placements, exceptSlug) {
+  return collectManifestFrom((slug) => readManifestRecord(dir, shard, slug), placements, exceptSlug);
 }
 
 /**

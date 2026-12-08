@@ -226,6 +226,13 @@ to git**: `state/manifests/<shard>/<slug>.json` =
 (and auto-committed, best effort, never pushed) only after a deploy is live,
 so a deploy never needs other demos' files. Never edit these files by hand.
 
+With `DEMOS_MANIFEST_STORE=d1` (env or package `.env`; default `files`) the
+same record is instead one row of D1 `demo_manifests` (factory-cli
+`0027_demo_manifests.sql`), written in the deploy's lease-guarded D1
+transaction; no file is written or committed and any checkout can deploy
+(`manifest` in the JSON output becomes `{ "store": "d1", "fingerprint": "…" }`).
+Switch and way back via `manifests` below.
+
 The registry lives in factory-cli's D1 database (schema: factory-cli
 `migrations/d1/0008_demo_shards.sql`, `0009_shard_deployments.sql`,
 `0014_demo_manifest_fingerprints.sql`):
@@ -306,6 +313,28 @@ shard without `/<slug>/…`, drops its placement and removes (and commits the
 removal of) its manifest file. Unknown slug → `PLACEMENT_NOT_FOUND`.
 `--skip-stale` and `skipped` as in deploy.
 
+### `manifests backfill|verify|export`
+
+```
+node bin/cloudflare-pages-deploy.js manifests backfill|verify|export [--apply] [--d1-database <id>] [--manifests-dir <dir>] --json
+```
+
+Moves the manifest records between `state/manifests` (or `--manifests-dir`)
+and D1 `demo_manifests`; never touches Pages, placements or locks. Dry run
+(or read only) unless `--apply`.
+
+- `backfill`: per file `insert` / `update` / `unchanged` / `skip` (+
+  `problem`: edited file, fingerprint or deployed_at differing from the
+  placement, no placement, offline), plus placements without a file. With
+  `--apply` each row is a compare-and-set on the placement's fingerprint +
+  `updated_at` (`result`: `written` / `conflict` / `error: …`). Mismatches
+  are reported, never fixed.
+- `verify`: `ok` when every row serializes to its file byte for byte and,
+  per shard, the aggregate manifest from files and from rows have the same
+  hash and verify clean.
+- `export`: rows that match their placement → files, one git commit;
+  files with no row are listed, never deleted.
+
 #### Error codes (sharded)
 
 | Error | Meaning |
@@ -316,8 +345,9 @@ removal of) its manifest file. Unknown slug → `PLACEMENT_NOT_FOUND`.
 | `SHARD_LOCK_LOST` | The lease was taken over before the D1 write; nothing was recorded — redeploy |
 | `PLACEMENT_CONFLICT` | A concurrent first deploy of the same slug placed it on another shard — rerun |
 | `PLACEMENT_NOT_FOUND` | `delete --sharded` for a slug with no placement |
-| `SHARD_STATE_MISMATCH` | Another demo on the shard has a missing/stale local manifest (lists each; `--json` adds `details: {shard, stale: [{slug, leadId, problem}]}`); nothing was deployed — rebuild + redeploy the listed demo(s), or rerun with `--skip-stale=<those slugs>` to take them offline; never hand-edit |
+| `SHARD_STATE_MISMATCH` | Another demo on the shard has a missing/stale manifest (local file, or with the `d1` store its `demo_manifests` row) (lists each; `--json` adds `details: {shard, stale: [{slug, leadId, problem}]}`); nothing was deployed — rebuild + redeploy the listed demo(s), or rerun with `--skip-stale=<those slugs>` to take them offline; never hand-edit |
 | `SHARD_SUBDOMAIN_MISMATCH` | A shard project is not served at `<name>.pages.dev` |
+| `INVALID_MANIFEST_STORE` | `DEMOS_MANIFEST_STORE` is neither `files` nor `d1` |
 | `FILE_TOO_LARGE` | A file is over Pages' 25 MiB limit |
 
 ### Routing Worker (`worker/`)

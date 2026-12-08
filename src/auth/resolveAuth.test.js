@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { resolveAuth } from './resolveAuth.js';
+import { resolveAuth, resolveManifestStore } from './resolveAuth.js';
 import { MissingCredentialError } from '../errors.js';
 
 test('explicit args take precedence over .env and process.env', () => {
@@ -66,4 +66,12 @@ test('DEPLOYER_CLOUDFLARE_* precedence: arg > DEPLOYER_* env > .env > CLOUDFLARE
   assert.deepEqual(resolveAuth({ apiToken: 'arg-token' }, { env, envFile }), { apiToken: 'arg-token', accountId: 'file-account' });
   assert.deepEqual(resolveAuth({}, { env: { CLOUDFLARE_API_TOKEN: 'env-token', CLOUDFLARE_ACCOUNT_ID: 'env-account' }, envFile }), { apiToken: 'file-token', accountId: 'file-account' });
   assert.deepEqual(resolveAuth({}, { env: { CLOUDFLARE_API_TOKEN: 'env-token', CLOUDFLARE_ACCOUNT_ID: 'env-account' }, envFile: {} }), { apiToken: 'env-token', accountId: 'env-account' });
+});
+
+test('manifest store: files by default; arg → process.env → package .env; a typo throws', () => {
+  assert.equal(resolveManifestStore(undefined, { env: {}, envFile: {} }), 'files');
+  assert.equal(resolveManifestStore(undefined, { env: {}, envFile: { DEMOS_MANIFEST_STORE: 'd1' } }), 'd1');
+  assert.equal(resolveManifestStore(undefined, { env: { DEMOS_MANIFEST_STORE: 'files' }, envFile: { DEMOS_MANIFEST_STORE: 'd1' } }), 'files');
+  assert.equal(resolveManifestStore('d1', { env: { DEMOS_MANIFEST_STORE: ' ' }, envFile: {} }), 'd1');
+  assert.throws(() => resolveManifestStore(undefined, { env: { DEMOS_MANIFEST_STORE: 'D1' }, envFile: {} }), { code: 'INVALID_MANIFEST_STORE' });
 });

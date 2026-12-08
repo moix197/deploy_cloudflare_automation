@@ -1,6 +1,6 @@
 import { resolve as resolvePath } from 'node:path';
 
-import { resolveAuth, resolveDemosDatabaseId } from '../../auth/resolveAuth.js';
+import { resolveAuth, resolveDemosDatabaseId, resolveManifestStore } from '../../auth/resolveAuth.js';
 import { CliError, PlacementNotFoundError, ShardFileLimitError, ShardsFullError, ShardStateMismatchError, ShardSubdomainMismatchError } from '../../errors.js';
 import { cloudflareFetch } from '../cloudflareApi.js';
 import { ensureProject } from '../ensureProject.js';
@@ -8,14 +8,8 @@ import { validateDir, validateSlug } from '../validate.js';
 import { walkAssets } from './assets.js';
 import { createD1Executor } from './d1.js';
 import { mergeSlugManifest, toSlugManifest } from './manifest.js';
-import {
-  collectShardManifest,
-  commitManifests,
-  DEFAULT_MANIFESTS_DIR,
-  removeManifestRecord,
-  toManifestRecord,
-  writeManifestRecord,
-} from './manifestStore.js';
+import { commitManifests, DEFAULT_MANIFESTS_DIR, toManifestRecord } from './manifestStore.js';
+import { createManifestStore } from './manifestStores.js';
 import { createDeployment, uploadMissingAssets, upsertManifestHashes, waitUntilServing } from './pagesDirectUpload.js';
 import {
   commitUnderLease,
@@ -33,12 +27,13 @@ function noop() {}
 const isoNow = () => new Date().toISOString();
 
 /**
- * Credentials, the D1 executor, the Cloudflare client and the local manifest
- * store shared by every sharded operation. `db`/`cloudflareFetchFn`/
- * `resolveAuthFn`/`lockOptions`/`waitUntilServingFn`/`manifestsDir`/
- * `commitManifestsFn` are injectable for tests; real callers never pass them.
+ * Credentials, the D1 executor, the Cloudflare client and the manifest store
+ * (`manifestStore` = files | d1, default DEMOS_MANIFEST_STORE) shared by every
+ * sharded operation. `db`/`cloudflareFetchFn`/`resolveAuthFn`/`lockOptions`/
+ * `waitUntilServingFn`/`manifestsDir`/`commitManifestsFn` are injectable for
+ * tests; real callers never pass them.
  */
-function shardedContext({
+export function shardedContext({
   apiToken,
   accountId,
   databaseId,
@@ -49,10 +44,12 @@ function shardedContext({
   waitUntilServingFn = waitUntilServing,
   manifestsDir = DEFAULT_MANIFESTS_DIR,
   commitManifestsFn = commitManifests,
+  manifestStore,
 }) {
   const auth = resolveAuthFn({ apiToken, accountId });
   const executor = db ?? createD1Executor({ ...auth, databaseId: resolveDemosDatabaseId(databaseId), cloudflareFetchFn });
-  return { ...auth, db: executor, cloudflareFetchFn, lockOptions, waitUntilServingFn, manifestsDir, commitManifestsFn };
+  const store = createManifestStore({ kind: resolveManifestStore(manifestStore), db: executor, manifestsDir, commitManifestsFn });
+  return { ...auth, db: executor, cloudflareFetchFn, lockOptions, waitUntilServingFn, manifestsDir, commitManifestsFn, store };
 }
 
 /**
@@ -61,7 +58,7 @@ function shardedContext({
  * offline) and returned in `skipped`; any other stale one throws SHARD_STATE_MISMATCH listing those.
  */
 async function loadOtherSlugs(ctx, lease, slug, { skipStale = [] } = {}) {
-  const { manifest, stale } = collectShardManifest(ctx.manifestsDir, lease.shard, await readShardPlacements(ctx.db, lease.shard), slug);
+  const { manifest, stale } = await ctx.store.collect(lease.shard, await readShardPlacements(ctx.db, lease.shard), slug);
   const blocking = stale.filter((entry) => !skipStale.includes(entry.slug));
   if (blocking.length) throw new ShardStateMismatchError(lease.shard, blocking);
   return { manifest, skipped: stale };
@@ -109,14 +106,13 @@ function probePath(manifest) {
 }
 
 /**
- * D1 first: a lost lease records nothing, and a D1 row whose file never got
- * written is caught as a fingerprint mismatch by the shard's next deploy.
+ * D1 first: a lost lease records nothing. With the files store, a D1 row whose file never got
+ * written is caught as a fingerprint mismatch by the shard's next deploy; the d1 store writes the
+ * manifest row in this same transaction.
  */
 async function recordLiveManifest(ctx, lease, record, skipped) {
-  await commitUnderLease(ctx.db, lease, slugWriteStatements({ lease, record, skipped }));
-  const path = writeManifestRecord(ctx.manifestsDir, record);
-  const committed = ctx.commitManifestsFn(ctx.manifestsDir, `Manifest: ${record.slug} live on ${record.shard} (${record.fileCount} files)`);
-  return { path, fingerprint: record.fingerprint, committed };
+  await commitUnderLease(ctx.db, lease, [...slugWriteStatements({ lease, record, skipped }), ...ctx.store.liveStatements(lease, record)]);
+  return ctx.store.afterLive(record);
 }
 
 async function publishSlug(ctx, lease, { slug, leadId, slugManifest, skipStale }) {
@@ -134,9 +130,10 @@ async function publishSlug(ctx, lease, { slug, leadId, slugManifest, skipStale }
  * Publishes `dir` as `/<slug>/` inside one of the shared shard projects
  * without needing any other demo's files locally: upload this slug's
  * missing assets, then, under the shard's lease, merge its entries with the
- * other demos' local manifests (each verified against its D1 fingerprint),
- * create the deployment, record placement + fingerprint in one D1
- * transaction and write this slug's manifest file. `skipStale` (slug list)
+ * other demos' stored manifests (each verified against its D1 fingerprint),
+ * create the deployment, record placement + fingerprint (+ the manifest row
+ * with the d1 store) in one D1 transaction (files store: then write this
+ * slug's manifest file). `skipStale` (slug list)
  * leaves those neighbours out (offline) if stale instead of aborting.
  */
 export async function deploySharded({ dir, slug, leadId = null, skipStale = [], onProgress = noop, ...options } = {}) {
@@ -175,9 +172,9 @@ export async function deploySharded({ dir, slug, leadId = null, skipStale = [], 
 async function unpublishSlug(ctx, lease, slug, skipStale) {
   const { manifest, skipped } = await loadOtherSlugs(ctx, lease, slug, { skipStale });
   const deployment = await publishManifest(ctx, lease, manifest);
-  await commitUnderLease(ctx.db, lease, slugRemoveStatements({ lease, slug, deploymentUrl: deployment.url, updatedAt: isoNow(), skipped }));
-  removeManifestRecord(ctx.manifestsDir, lease.shard, slug);
-  ctx.commitManifestsFn(ctx.manifestsDir, `Manifest: ${slug} removed from ${lease.shard}`);
+  const statements = slugRemoveStatements({ lease, slug, deploymentUrl: deployment.url, updatedAt: isoNow(), skipped });
+  await commitUnderLease(ctx.db, lease, [...statements, ...ctx.store.removeStatements(lease, slug)]);
+  ctx.store.afterRemove(lease.shard, slug);
   return skipped;
 }
 
