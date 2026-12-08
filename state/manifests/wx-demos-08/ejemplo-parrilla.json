@@ -3,15 +3,15 @@
   "shard": "wx-demos-08",
   "leadId": 463,
   "fileCount": 91,
-  "fingerprint": "d6dfa800dbbcc5e8f5a4f3b74157db16abf8960e1236dc05a2cdec20f4f8f69c",
-  "deployedAt": "2026-12-05T20:04:27.783Z",
-  "deploymentUrl": "https://ba4f12a5.wx-demos-08.pages.dev",
+  "fingerprint": "77f2d6d5c637c36121c5107738d1e1ff47faa7e2abc0f9109bc656327ca18061",
+  "deployedAt": "2026-12-08T15:17:49.859Z",
+  "deploymentUrl": "https://b958a6c9.wx-demos-08.pages.dev",
   "files": {
     "/ejemplo-parrilla/carta/index.html": "072cbd6f252ac59dc4994469e9aa8acc",
     "/ejemplo-parrilla/contacto/index.html": "364e12ec2c35abea3415ab775c26b527",
     "/ejemplo-parrilla/content.json": "117bf5514cb80db365241480ad7cc159",
     "/ejemplo-parrilla/eventos/index.html": "c2b686c6f825506ac379e71013aa54ec",
-    "/ejemplo-parrilla/images.json": "8621fd28284ecfbfc0d8ac5e357b4f7b",
+    "/ejemplo-parrilla/images.json": "c5f029946e844f873b69af3b9243c950",
     "/ejemplo-parrilla/img/0f33c936c22f-1024.avif": "d8e35124a466545ffa125463a848dd16",
     "/ejemplo-parrilla/img/0f33c936c22f-1024.webp": "90de961fc82f9095c21a148293cc2db0",
     "/ejemplo-parrilla/img/0f33c936c22f-480.avif": "e585112cb6d22258daa5d3b5d3e99fde",
@@ -96,7 +96,7 @@
     "/ejemplo-parrilla/img/f1442a67c61f-960.avif": "bacbb24a2d7d43d19b402dac78917eef",
     "/ejemplo-parrilla/img/f1442a67c61f-960.webp": "730340473b43e245d02d0764de4961d2",
     "/ejemplo-parrilla/index.html": "fbed8ea8c16944a5144080bd599e68b8",
-    "/ejemplo-parrilla/theme.json": "be446958f4961203d7681a25a4bdf6ed",
+    "/ejemplo-parrilla/theme.json": "06a24d5c9d9a64270f81e07eab5a1414",
     "/ejemplo-parrilla/vinos/index.html": "7afffb2281f792ef164cec1b8c2ffe34"
   }
 }
