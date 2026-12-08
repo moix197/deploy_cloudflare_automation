@@ -3,16 +3,16 @@
   "shard": "wx-demos-08",
   "leadId": 461,
   "fileCount": 63,
-  "fingerprint": "3bd5960bc67fdd61f47ce8205a493b6a2383e5907f8724379899000d99f08d20",
-  "deployedAt": "2026-12-05T19:38:46.164Z",
-  "deploymentUrl": "https://796a332f.wx-demos-08.pages.dev",
+  "fingerprint": "855c49a014df2931731af014822e60a7acd7280c1d4486665523bd0694cf9246",
+  "deployedAt": "2026-12-08T15:25:24.552Z",
+  "deploymentUrl": "https://c083c620.wx-demos-08.pages.dev",
   "files": {
     "/ejemplo-estudio-juridico/areas/index.html": "5ae33ee75c2d88ceb57d730dcedc4cf8",
     "/ejemplo-estudio-juridico/consultas/index.html": "d399162a86176a8a2345ae1c29206c43",
     "/ejemplo-estudio-juridico/contacto/index.html": "4ef86dc8be02bcf9feff83e45ec3df51",
     "/ejemplo-estudio-juridico/content.json": "d13dc22397be6cfb97c8f72119ae6037",
     "/ejemplo-estudio-juridico/estudio/index.html": "51358dec85bb003da911feb98b6fbe52",
-    "/ejemplo-estudio-juridico/images.json": "98a47638e58ceea230bdc4ed691b25cb",
+    "/ejemplo-estudio-juridico/images.json": "b6e8feb3bbbb79a126b7356b83fcde65",
     "/ejemplo-estudio-juridico/img/2a0715218dbf-1024.avif": "a8b78c9692cf604379f153278d6dc26a",
     "/ejemplo-estudio-juridico/img/2a0715218dbf-1024.webp": "af3bf2b435ea203f37c211e28d407cf5",
     "/ejemplo-estudio-juridico/img/2a0715218dbf-480.avif": "12e2e2b31f3a290a06b87b57b5eb9b99",
@@ -69,6 +69,6 @@
     "/ejemplo-estudio-juridico/img/f90f80673992-960.avif": "4694f2dc1f4bf217c62fea2ddf6ffe18",
     "/ejemplo-estudio-juridico/img/f90f80673992-960.webp": "8a3c89a0450c35f79f40afb86a88b278",
     "/ejemplo-estudio-juridico/index.html": "5a523097f77a751cd7c07737718fabdb",
-    "/ejemplo-estudio-juridico/theme.json": "026642ecf6969c3a8bdf8c7bd55d1061"
+    "/ejemplo-estudio-juridico/theme.json": "8d6679aafad3d56d1f2f948390904f46"
   }
 }
