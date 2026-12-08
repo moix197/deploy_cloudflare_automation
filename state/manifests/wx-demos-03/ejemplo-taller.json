@@ -3,13 +3,13 @@
   "shard": "wx-demos-03",
   "leadId": 464,
   "fileCount": 59,
-  "fingerprint": "95f119dda210973022fd9789e885e670a0a45cdbbf72c979b9c6d147dfd77c96",
-  "deployedAt": "2026-12-05T20:22:21.961Z",
-  "deploymentUrl": "https://212cdd7a.wx-demos-03.pages.dev",
+  "fingerprint": "b9f96cbbbbbb70dc06b01593468cee8661f352649407a62263751b8565b50770",
+  "deployedAt": "2026-12-08T15:53:27.373Z",
+  "deploymentUrl": "https://00dfffde.wx-demos-03.pages.dev",
   "files": {
     "/ejemplo-taller/contacto/index.html": "76ad8454333c406d4c57a680661d47ee",
     "/ejemplo-taller/content.json": "9ad9157925de17c207323224dbd568ff",
-    "/ejemplo-taller/images.json": "db4b158e10d8e40ca651a44d81b04265",
+    "/ejemplo-taller/images.json": "dcc646ea3c7e157b2202dbcd1f039d07",
     "/ejemplo-taller/img/133989902f3c-480.avif": "301b035c1ad30c9f61cba0084ec73d8a",
     "/ejemplo-taller/img/133989902f3c-480.webp": "4d1085090b8ff8a9774c7a06158598bf",
     "/ejemplo-taller/img/133989902f3c-683.avif": "6736026ad133800b896ef51666e51f91",
@@ -64,7 +64,7 @@
     "/ejemplo-taller/index.html": "bdac21cf0b018db77f602f2d28a97242",
     "/ejemplo-taller/servicios/index.html": "98de5c6a8a68a0b0d4f677495a5166e6",
     "/ejemplo-taller/taller/index.html": "9426c2d448d548038f23c88ec7b9a64f",
-    "/ejemplo-taller/theme.json": "98dcb945b5cda279ea6f8fe52694edce",
+    "/ejemplo-taller/theme.json": "2a931b5fd41b6732216c33c8d69d7c7c",
     "/ejemplo-taller/turnos/index.html": "64eda3cff08b1f230157bb0e70aaab88"
   }
 }
