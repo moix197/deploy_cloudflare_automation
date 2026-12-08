@@ -102,3 +102,35 @@ test('DEMOS_MANIFEST_STORE is only an assertion: a different value than D1 abort
     await assert.rejects(deploySharded({ dir: dirs.a, slug: 'alpha', ...options, manifestStore: 'd1' }), { code: 'MANIFEST_STORE_ENV_MISMATCH' });
     assert.equal(pages.uploads.length, uploads);
   }));
+
+test('a failed release after a flip that did not land: use files --apply removes the stuck sentinels', () =>
+  withSites(sites, async (dirs, state) => {
+    const { db, store } = await backfilled(dirs, state);
+    await tryAcquireLease(db, { shard: 'wx-demos-04', holder: 'busy-deploy', now: Date.now() });
+    const batch = db.batch;
+    db.batch = async (statements) => {
+      if (statements[0].sql.startsWith('DELETE FROM shard_locks')) throw new Error('network down');
+      return batch(statements);
+    };
+    await assert.rejects(useManifestStore({ ...store, target: 'd1', apply: true }), /network down/);
+    db.batch = batch;
+    assert.equal(await readActiveStore(db), 'files');
+    assert.equal((await db.query('SELECT shard FROM shard_locks WHERE holder = ?', [SWITCH_HOLDER])).length, SHARD_COUNT - 1);
+
+    assert.equal((await useManifestStore({ ...store, target: 'files' })).sentinels.removed.length, SHARD_COUNT - 1);
+    const fixed = await useManifestStore({ ...store, target: 'files', apply: true });
+    assert.equal(fixed.unchanged, true);
+    assert.equal(fixed.sentinels.removed.length, SHARD_COUNT - 1);
+    assert.deepEqual(await db.query('SELECT holder FROM shard_locks'), [{ holder: 'busy-deploy' }]);
+  }));
+
+test('use d1 --apply while d1 is active re-asserts a missing <shard> sentinel (e.g. a shard added later) and drops a leftover freeze', () =>
+  withSites(sites, async (dirs, state) => {
+    const { db, store } = await backfilled(dirs, state);
+    await useManifestStore({ ...store, target: 'd1', apply: true });
+    await db.query("DELETE FROM shard_locks WHERE shard = 'wx-demos-07'");
+    await db.query("INSERT INTO shard_locks (shard, holder, expires_at) VALUES ('d1:wx-demos-02', ?, 1)", [SWITCH_HOLDER]);
+    const fixed = await useManifestStore({ ...store, target: 'd1', apply: true });
+    assert.deepEqual(fixed.sentinels, { removed: ['d1:wx-demos-02'], asserted: ['wx-demos-07'], notHeld: [] });
+    assert.equal(await tryAcquireLease(db, { shard: 'wx-demos-07', holder: 'old-code', now: Date.now() }), false);
+  }));

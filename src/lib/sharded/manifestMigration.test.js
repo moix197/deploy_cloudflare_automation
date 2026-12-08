@@ -137,3 +137,23 @@ test('prune removes a row whose slug was removed in files mode, and never a plac
     assert.deepEqual(pruned.summary, { orphanFiles: 0, orphanRows: 1 });
     assert.deepEqual((await db.query('SELECT slug FROM demo_manifests ORDER BY slug')).map(({ slug }) => slug), ['alpha', 'beta']);
   }));
+
+test('prune (files store) deletes an orphan file under its shard lease and keeps it if the slug got placed meanwhile', () =>
+  withSites(sites, async (dirs, state) => {
+    const { db, store } = await deployThreeWithFiles(dirs, state);
+    writeManifestRecord(state.manifestsDir, { ...readManifestRecord(state.manifestsDir, SHARD, 'beta'), slug: 'gone' });
+    writeManifestRecord(state.manifestsDir, { ...readManifestRecord(state.manifestsDir, SHARD, 'beta'), slug: 'back' });
+    const batch = db.batch;
+    const lockedFor = [];
+    db.batch = async (statements) => {
+      if (statements[0].sql.startsWith('INSERT INTO shard_locks')) {
+        lockedFor.push(statements[0].params[0]);
+        await db.query("INSERT OR IGNORE INTO demo_placements (slug, shard, lead_id, file_count, updated_at) VALUES ('back', ?, NULL, 1, 'x')", [SHARD]);
+      }
+      return batch(statements);
+    };
+    await pruneManifests({ ...store, apply: true });
+    assert.deepEqual(lockedFor, [SHARD]);
+    assert.equal(existsSync(manifestFilePath(state.manifestsDir, SHARD, 'gone')), false);
+    assert.equal(existsSync(manifestFilePath(state.manifestsDir, SHARD, 'back')), true);
+  }));

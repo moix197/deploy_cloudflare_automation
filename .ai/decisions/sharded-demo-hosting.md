@@ -115,17 +115,25 @@ Opt-in `--sharded` mode (default mode untouched):
   every `<shard>` lease row forever (holder `manifest-store-switch`). Code
   without A6 can then never take a shard (`SHARD_LOCK_TIMEOUT`, nothing
   deployed). `use files` holds every `d1:<shard>`, needs a complete export,
-  flips back and frees both sets.
+  flips back and frees both sets. `use <active store> --apply` reconciles the
+  switch's lease rows with the active store (`sentinels.removed/asserted/
+  notHeld`): the recovery when a flip did not land and its release failed,
+  and the way to cover a shard added after the switch (run `manifests use d1
+  --apply` after raising SHARD_COUNT + `shards init`).
 - Stale neighbours explained by the other store raise
   `MANIFEST_STORE_MISMATCH`; an unparseable row raises `MANIFEST_ROW_INVALID`
   (slug named). Both ignore `--skip-stale`; factory never auto-skips them.
   `SHARD_STATE_MISMATCH` stays the integrity check.
 - `deploy --sharded --plan`: the shard as the deploy would assemble it in
-  the active store; uploads and writes nothing (no lease); compares the
-  other store's aggregate and each neighbour's file vs row (`shardPlan.js`).
+  the active store; uploads and writes nothing (no lease); reports
+  `slugFiles.sameAsLive` (the dir is exactly the live build), the other
+  store's aggregate and each neighbour's file vs row, with a `note` that
+  those comparisons hold only until the first d1 deploy on the shard
+  (`shardPlan.js`).
 - `manifests backfill|verify|export|prune` (`manifestMigration.js`): the
   placements are the list of truth; unplaced files/rows are `orphan`s,
-  reported, removed only by `prune --apply`.
+  reported, removed only by `prune --apply` (with the files store active,
+  orphan files are re-checked and deleted under their shard's lease).
 - `.gitattributes` `state/** -text`: with core.autocrlf=true a fresh
   checkout would otherwise CRLF the manifests and break byte comparison
   (adding it left the main checkout clean).

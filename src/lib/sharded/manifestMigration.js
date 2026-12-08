@@ -18,6 +18,9 @@ import {
   writeManifestRecord,
 } from './manifestStore.js';
 import { deleteOrphanRow, placementMatchGuard, readAllManifestRows, upsertManifestRow } from './manifestRows.js';
+import { readActiveStore } from './manifestStoreState.js';
+import { getPlacement } from './placementStore.js';
+import { withShardLock } from './shardLock.js';
 
 const PLACEMENT_COLUMNS = 'slug, shard, lead_id, fingerprint, file_count, updated_at';
 
@@ -169,13 +172,29 @@ export async function exportManifests({ db, manifestsDir, commitManifestsFn, app
   return { ...result, committed, complete: entries.every(({ action }) => action !== 'skip') };
 }
 
+/**
+ * With the files store active, each shard's orphan files go under its lease and only if still unplaced, so a
+ * files-mode deploy of that slug cannot race the deletion. With d1 active no files-mode deploy can run.
+ */
+async function removeOrphanFiles(db, manifestsDir, files) {
+  const remove = async ({ shard, slug }) => {
+    if (!(await getPlacement(db, slug))) removeManifestRecord(manifestsDir, shard, slug);
+  };
+  if ((await readActiveStore(db)) === 'd1') return Promise.all(files.map(remove));
+  for (const shard of new Set(files.map((file) => file.shard))) {
+    await withShardLock(db, shard, async () => {
+      for (const file of files.filter((entry) => entry.shard === shard)) await remove(file);
+    });
+  }
+}
+
 /** Removes orphan rows (guarded: only while still unplaced) and orphan files (one commit). Dry run unless `apply`. */
 export async function pruneManifests({ db, manifestsDir, commitManifestsFn, apply = false }) {
   const { orphans } = await readState(db, manifestsDir);
   const result = { mode: apply ? 'apply' : 'dry-run', summary: orphanCounts(orphans), orphans };
   if (!apply) return result;
   if (orphans.rows.length) await db.batch(orphans.rows.map(({ slug }) => deleteOrphanRow(slug)));
-  for (const { shard, slug } of orphans.files) removeManifestRecord(manifestsDir, shard, slug);
+  await removeOrphanFiles(db, manifestsDir, orphans.files);
   const committed = orphans.files.length ? commitManifestsFn(manifestsDir, `Manifest: prune ${orphans.files.length} unplaced`) : false;
   return { ...result, committed };
 }

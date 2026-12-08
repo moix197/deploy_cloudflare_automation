@@ -2,7 +2,8 @@
 // `apply`. use d1 needs a passing verify and lands atomically only if, at that instant, no `<shard>` lease is held
 // and every live placement has a manifest row of its current deploy; it then keeps every `<shard>` lease forever
 // (old files-only code stops with SHARD_LOCK_TIMEOUT). use files freezes d1 deploys (holds every `d1:<shard>`),
-// requires a complete export, then flips back and frees both sets of lease rows.
+// requires a complete export, then flips back and frees both sets of lease rows. `use <the active store> --apply`
+// reconciles those lease rows with the active store (the recovery after a failed release or a new shard).
 import { CliError } from '../../errors.js';
 import { exportManifests, verifyManifests } from './manifestMigration.js';
 import { MANIFEST_STORES } from './manifestStores.js';
@@ -15,6 +16,7 @@ import {
   ROWS_MATCH_PLACEMENTS,
   sentinelCountStatement,
   setStoreStatement,
+  SWITCH_HOLDER,
   takeSentinelStatements,
 } from './manifestStoreState.js';
 import { shardNames } from './shards.js';
@@ -61,10 +63,29 @@ async function useFiles({ db, manifestsDir, commitManifestsFn, apply, now }) {
   }
 }
 
+const readHeldSentinels = async (db) => (await db.query('SELECT shard FROM shard_locks WHERE holder = ? ORDER BY shard', [SWITCH_HOLDER])).map(({ shard }) => shard);
+
+/**
+ * Makes the switch's lease rows match the active store: files → none; d1 → every `<shard>` of the current
+ * shard count (and no leftover `d1:<shard>` freeze). Recovers a switch whose release failed and covers
+ * shards added after `use d1`. A `<shard>` held by a running deploy stays in `notHeld`; rerun.
+ */
+async function reconcileSentinels(db, active, { apply, now }) {
+  const held = await readHeldSentinels(db);
+  const wanted = active === 'd1' ? shardNames().map((shard) => lockKeyFor('files', shard)) : [];
+  const removed = held.filter((key) => !wanted.includes(key));
+  const asserted = wanted.filter((key) => !held.includes(key));
+  if (!apply) return { removed, asserted };
+  const statements = [...(removed.length ? [releaseSentinelsStatement(removed)] : []), ...takeSentinelStatements(asserted, now())];
+  if (statements.length) await db.batch(statements);
+  const after = await readHeldSentinels(db);
+  return { removed, asserted, notHeld: wanted.filter((key) => !after.includes(key)) };
+}
+
 export async function useManifestStore({ db, manifestsDir, commitManifestsFn, target, apply = false, now = Date.now }) {
   if (!MANIFEST_STORES.includes(target)) throw new CliError(`usage: manifests use ${MANIFEST_STORES.join('|')} [--apply]`, 'UNKNOWN_COMMAND');
   const active = await readActiveStore(db);
-  if (active === target) return { mode: apply ? 'apply' : 'dry-run', store: active, unchanged: true };
+  if (active === target) return { mode: apply ? 'apply' : 'dry-run', store: active, unchanged: true, sentinels: await reconcileSentinels(db, active, { apply, now }) };
   const run = target === 'd1' ? useD1 : useFiles;
   return run({ db, manifestsDir, commitManifestsFn, apply, now });
 }

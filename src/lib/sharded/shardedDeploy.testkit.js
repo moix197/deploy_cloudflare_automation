@@ -6,6 +6,9 @@ import { join } from 'node:path';
 import { deploySharded } from './shardedDeploy.js';
 import { createSqliteD1 } from './sqliteD1.testkit.js';
 
+// Tests set the expected store explicitly; an operator's exported DEMOS_MANIFEST_STORE must not leak in.
+delete process.env.DEMOS_MANIFEST_STORE;
+
 export function jwt(expSeconds) {
   const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
   return `${part({ alg: 'none' })}.${part({ exp: expSeconds })}.sig`;

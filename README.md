@@ -322,10 +322,12 @@ node bin/cloudflare-pages-deploy.js deploy --dir <path> --slug <slug> --sharded 
 ```
 
 Uploads and writes nothing (no lease): reports the active `store`, the
-`shard`, `aggregate` (files, hash, `withinPagesLimit`, `stale`), the other
+`shard`, `slugFiles` (`sameAsLive`: the dir hashes to the slug's live
+placement fingerprint), `aggregate` (files, hash, `withinPagesLimit`, `stale`), the other
 store's aggregate (`sameAsActive`), each neighbour's file vs row
 (`identical` / `differs` / `row missing` / `file missing` / `invalid row`)
-and the shard's current `shardDeployment`.
+the shard's current `shardDeployment` and a `note` (the file-vs-row
+comparisons mean something only until the first d1 deploy on the shard).
 
 ### `manifests backfill|verify|export|prune|use`
 
@@ -349,12 +351,16 @@ is an `orphan` (reported, never a failure).
 - `export`: rows that match their placement → files, one git commit;
   `complete` when every placed slug's file equals its row.
 - `prune`: deletes orphan rows (only while still unplaced) and orphan files
-  (one commit).
+  (one commit; with the files store active, re-checked under the shard's
+  lease).
 - `use d1`: refuses unless `verify` is ok; lands only if no shard lease is
   held and every live placement still has a row of its current deploy, and
   then holds every `<shard>` lease row forever so code without the D1 store
   cannot deploy (`SHARD_LOCK_TIMEOUT`). `use files`: freezes d1 deploys,
   refuses unless `export` is complete, flips back and frees the lease rows.
+  `use <active store> --apply` reconciles the switch's lease rows with the
+  active store (recovery after a failed release; after adding a shard with
+  d1 active, run `manifests use d1 --apply`).
 
 #### Error codes (sharded)
 

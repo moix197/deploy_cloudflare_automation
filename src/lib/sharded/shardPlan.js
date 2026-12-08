@@ -9,7 +9,7 @@ import { mergeSlugManifest, toSlugManifest } from './manifest.js';
 import { fingerprintOf, OFFLINE_FINGERPRINT, serializeManifestRecord } from './manifestStore.js';
 import { collectWith } from './manifestStores.js';
 import { PAGES_FILE_LIMIT } from './shards.js';
-import { getPlacement, readShardPlacements } from './placementStore.js';
+import { readShardPlacements } from './placementStore.js';
 import { pickShard, shardedContext, withActiveStore } from './shardedDeploy.js';
 
 /** Each neighbour's file vs row: `identical`, `differs`, `file missing`, `row missing`, `invalid row`. */
@@ -40,6 +40,9 @@ async function shardDeployment(db, shard) {
   return row ?? null;
 }
 
+// After the first d1 deploy on a shard its files go stale by design, so `differs` / sameAsActive=false is expected then.
+const COMPARISON_NOTE = 'neighbours and otherStoreAggregate compare state/manifests files with D1 rows: meaningful only until the first d1-store deploy on this shard';
+
 export async function planSharded({ dir, slug, ...options } = {}) {
   validateSlug(slug);
   const ctx = await withActiveStore(shardedContext(options));
@@ -48,6 +51,7 @@ export async function planSharded({ dir, slug, ...options } = {}) {
   const slugManifest = toSlugManifest(slug, assets);
   const placements = await readShardPlacements(ctx.db, shard);
   const neighbours = placements.filter((placement) => placement.slug !== slug && placement.fingerprint !== OFFLINE_FINGERPRINT);
+  const placement = placements.find((entry) => entry.slug === slug) ?? null;
   const active = await aggregateOf(ctx.store, shard, placements, slug, slugManifest);
   const other = await aggregateOf(ctx.other, shard, placements, slug, slugManifest);
   return {
@@ -55,12 +59,14 @@ export async function planSharded({ dir, slug, ...options } = {}) {
     store: ctx.store.kind,
     slug,
     shard,
-    placed: Boolean(await getPlacement(ctx.db, slug)),
+    placed: Boolean(placement),
     files: assets.length,
+    slugFiles: { fingerprint: fingerprintOf(slugManifest), placementFingerprint: placement?.fingerprint ?? null, sameAsLive: fingerprintOf(slugManifest) === placement?.fingerprint },
     aggregate: { files: active.files, hash: active.hash, withinPagesLimit: active.files <= PAGES_FILE_LIMIT, stale: active.stale },
     otherStoreAggregate: { store: ctx.other.kind, hash: other.hash, sameAsActive: other.hash === active.hash && !other.stale.length, stale: other.stale },
     neighbours: await neighbourComparison(ctx, shard, neighbours),
     offline: placements.filter((placement) => placement.fingerprint === OFFLINE_FINGERPRINT).map(({ slug: offlineSlug }) => offlineSlug),
     shardDeployment: await shardDeployment(ctx.db, shard),
+    note: COMPARISON_NOTE,
   };
 }
