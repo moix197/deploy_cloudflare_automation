@@ -10,7 +10,7 @@ import { deployThreeWithFiles, TEST_SHARD as SHARD, withSites } from './shardedD
 import { createSqliteD1 } from './sqliteD1.testkit.js';
 
 const sites = { a: { 'index.html': 'A' }, b: { 'index.html': 'B' }, c: { 'index.html': 'C' } };
-const SHARD_COUNT = 10;
+const SHARD_COUNT = 11;
 
 async function backfilled(dirs, state) {
   const setup = await deployThreeWithFiles(dirs, state);

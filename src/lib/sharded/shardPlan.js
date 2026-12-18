@@ -43,11 +43,11 @@ async function shardDeployment(db, shard) {
 // After the first d1 deploy on a shard its files go stale by design, so `differs` / sameAsActive=false is expected then.
 const COMPARISON_NOTE = 'neighbours and otherStoreAggregate compare state/manifests files with D1 rows: meaningful only until the first d1-store deploy on this shard';
 
-export async function planSharded({ dir, slug, ...options } = {}) {
+export async function planSharded({ dir, slug, shard: requestedShard = null, ...options } = {}) {
   validateSlug(slug);
   const ctx = await withActiveStore(shardedContext(options));
   const assets = walkAssets(resolvePath(validateDir(dir)));
-  const shard = await pickShard(ctx.db, slug, assets.length);
+  const shard = await pickShard(ctx.db, slug, assets.length, requestedShard);
   const slugManifest = toSlugManifest(slug, assets);
   const placements = await readShardPlacements(ctx.db, shard);
   const neighbours = placements.filter((placement) => placement.slug !== slug && placement.fingerprint !== OFFLINE_FINGERPRINT);

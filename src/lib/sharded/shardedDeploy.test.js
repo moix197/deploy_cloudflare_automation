@@ -340,3 +340,17 @@ test('--skip-stale=<slug,...> parses to a slug list; absent means none', async (
   assert.deepEqual(parseSkipStale(['--sharded']), []);
   assert.deepEqual(parseSkipStale(['--skip-stale']), []);
 });
+
+test('--shard pins a new slug to a reserved shard; a placed slug never moves', () =>
+  withSites({ a: { 'index.html': 'A' }, b: { 'index.html': 'B' } }, async ({ a, b }, state) => {
+    const db = createSqliteD1();
+    const pages = fakePages();
+    const options = { db, resolveAuthFn, waitUntilServingFn, cloudflareFetchFn: pages.cloudflareFetchFn, ...state };
+
+    const pinned = await deploySharded({ dir: a, slug: 'showcase', shard: 'wx-demos-11', ...options });
+    assert.equal(pinned.shard, 'wx-demos-11');
+    assert.equal((await deploySharded({ dir: a, slug: 'showcase', ...options })).shard, 'wx-demos-11'); // placement wins without --shard
+    assert.equal((await deploySharded({ dir: b, slug: 'client', ...options })).shard, 'wx-demos-01'); // pool never picks the reserved one
+    await assert.rejects(deploySharded({ dir: b, slug: 'client', shard: 'wx-demos-11', ...options }), { code: 'SHARD_PIN_CONFLICT' });
+    await assert.rejects(deploySharded({ dir: b, slug: 'other', shard: 'wx-demos-99', ...options }), { code: 'UNKNOWN_SHARD' });
+  }));

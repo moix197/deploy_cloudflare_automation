@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { chooseShard, shardNames } from './shards.js';
+import { chooseShard, poolShardNames, RESERVED_SHARDS, shardNames } from './shards.js';
 
-test('shardNames are wx-demos-01 … wx-demos-10', () => {
+test('shardNames are wx-demos-01 … wx-demos-11', () => {
   const names = shardNames();
-  assert.equal(names.length, 10);
+  assert.equal(names.length, 11);
   assert.equal(names[0], 'wx-demos-01');
-  assert.equal(names[9], 'wx-demos-10');
+  assert.equal(names[10], 'wx-demos-11');
 });
 
 test('an existing placement wins even when another shard is emptier', () => {
@@ -26,4 +26,12 @@ test('shards that would pass the budget are skipped; null when none fits', () =>
   const loads = { 'wx-demos-01': 17_000, 'wx-demos-02': 17_500 };
   assert.equal(chooseShard({ placement: null, loads, fileCount: 1_000, shards }), 'wx-demos-01');
   assert.equal(chooseShard({ placement: null, loads, fileCount: 1_001, shards }), null);
+});
+
+test('reserved shards are never picked by default, only when named', () => {
+  assert.deepEqual(RESERVED_SHARDS, ['wx-demos-11']);
+  assert.equal(poolShardNames().includes('wx-demos-11'), false);
+  const loads = Object.fromEntries(poolShardNames().map((name) => [name, 5_000]));
+  assert.equal(chooseShard({ placement: null, loads, fileCount: 10 }), 'wx-demos-01');
+  assert.equal(chooseShard({ placement: null, loads, fileCount: 10, shards: ['wx-demos-11'] }), 'wx-demos-11');
 });

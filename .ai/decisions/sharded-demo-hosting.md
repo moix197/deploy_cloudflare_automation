@@ -1,4 +1,4 @@
-# Sharded demo hosting: 10 shared Pages projects + local manifests + D1 registry + routing Worker
+# Sharded demo hosting: 11 shared Pages projects + local manifests + D1 registry + routing Worker
 
 ## Context
 
@@ -11,7 +11,7 @@ demo's files.
 
 Opt-in `--sharded` mode (default mode untouched):
 
-- 10 projects `wx-demos-01..10` (`shards init`, idempotent). A demo lives at
+- 11 projects `wx-demos-01..11` (`shards init`, idempotent; 11 is reserved, below). A demo lives at
   `/<slug>/` of one shard; the Worker in `worker/` serves it at
   `<slug>.web-express.com.ar` by proxying to the shard's latest deployment URL
   `https://<id8>.<shard>.pages.dev/<slug>/…` (D1 `shard_deployments`, migration
@@ -32,6 +32,18 @@ Opt-in `--sharded` mode (default mode untouched):
 - Placement: existing placement wins (demos never move); new slugs go to the
   shard with the fewest files under an 18,000 budget (Pages hard limit 20,000,
   headroom for growth on redeploy).
+- Reserved shards (2026-12-18): `wx-demos-11` holds factory's showcase demos
+  (leads `type = 'demo'`). `RESERVED_SHARDS` in `shards.js` keeps it out of
+  the default picker (`poolShardNames()`); a new slug lands on it only with
+  `deploy --sharded --shard wx-demos-11` (also `--plan`). An existing
+  placement still wins and never moves: a redeploy without `--shard` stays
+  put, a different `--shard` fails `SHARD_PIN_CONFLICT`, an unknown name
+  `UNKNOWN_SHARD`. Why: showcases stay off client shards (a client deploy's
+  stale-neighbour handling never touches them, and they never eat client
+  file budget) with the smallest change (a flag factory passes, no new
+  table). Adding it = `SHARD_COUNT` 11 + `shards init` + `manifests use d1
+  --apply` (the old-code sentinel for the new shard); the Worker needs
+  nothing (`SHARD_PATTERN` accepts any `wx-demos-NN`).
 - Concurrency: a D1 lease per shard (`shard_locks`, atomic upsert-if-expired,
   5 min, renewed before the upsert and before and after creating the deployment,
   waited for up to ~5 min with backoff). The final D1 write embeds the lease as an `EXISTS`

@@ -6,7 +6,7 @@ given an already-built static directory and an explicit slug, publish it to
 sites and keeps no local state — every result it produces (including the
 final URL) is read straight back from Cloudflare's API.
 
-**Demos for web_factory/factory-cli no longer use this default mode:** `factory` deploys with `--sharded` (10 shared `wx-demos-NN` projects served at `https://<slug>.web-express.com.ar`, see "Sharded demo hosting" below). The per-slug `*.pages.dev` mode documented first is the legacy/fallback path.
+**Demos for web_factory/factory-cli no longer use this default mode:** `factory` deploys with `--sharded` (11 shared `wx-demos-NN` projects: 01..10 for client demos, 11 reserved for showcase demos served at `https://<slug>.web-express.com.ar`, see "Sharded demo hosting" below). The per-slug `*.pages.dev` mode documented first is the legacy/fallback path.
 
 Usable both as a library (for a future monorepo to call directly) and as a
 CLI (for AI-driven workflows that need a single machine-parseable JSON
@@ -213,8 +213,9 @@ await deleteProject({ slug: 'my-app' });
 ## Sharded demo hosting (`--sharded`)
 
 The default mode above spends one Pages project per slug, and an account is
-capped at 100 projects. Sharded mode hosts many demos in **10 shared
-projects** (`wx-demos-01` … `wx-demos-10`): each demo is published under
+capped at 100 projects. Sharded mode hosts many demos in **11 shared
+projects** (`wx-demos-01` … `wx-demos-10` for client demos, plus the reserved
+`wx-demos-11` for showcase demos, reached only with `--shard`): each demo is published under
 `/<slug>/` of one shard and served publicly at
 `https://<slug>.web-express.com.ar` by the routing Worker in `worker/`.
 The default mode is unchanged; sharded mode is opt-in per call.
@@ -256,7 +257,7 @@ Extra configuration: `DEMOS_D1_DATABASE_ID` (package `.env`/env, or
 
 ### `shards init`
 
-Idempotently creates the 10 shard projects and fails with
+Idempotently creates the 11 shard projects and fails with
 `SHARD_SUBDOMAIN_MISMATCH` if any is not served at `<name>.pages.dev` (the
 address the Worker proxies to).
 
@@ -267,7 +268,7 @@ node bin/cloudflare-pages-deploy.js shards init --json
 ### `deploy --sharded`
 
 ```
-node bin/cloudflare-pages-deploy.js deploy --dir <path> --slug <slug> --sharded [--lead-id <n>] [--d1-database <id>] [--skip-stale=<slug,...>] --json
+node bin/cloudflare-pages-deploy.js deploy --dir <path> --slug <slug> --sharded [--lead-id <n>] [--d1-database <id>] [--shard <wx-demos-NN>] [--skip-stale=<slug,...>] --json
 ```
 
 ```json
@@ -285,13 +286,20 @@ dropped unseen); they keep their placement, get D1 `fingerprint =
 'offline'` (no longer verified, never block a later deploy) and are listed in
 `skipped: [{slug, leadId, problem}]`. Redeploying a skipped slug restores it.
 
+`--shard <name>` (also with `--plan`) pins a NEW slug to that shard; it is the
+only way onto a reserved shard (`RESERVED_SHARDS` in `src/lib/sharded/shards.js`,
+today `wx-demos-11` = factory's showcase demos). The default picker never
+chooses a reserved shard. An already-placed slug never moves: its placement
+wins without `--shard`, and a different `--shard` fails with
+`SHARD_PIN_CONFLICT`; an unknown name fails with `UNKNOWN_SHARD`.
+
 `url` is the raw shard path (assets referenced from `/` only resolve through
 the Worker); the public URL is `https://<slug>.web-express.com.ar`.
 
 Steps: hash every file exactly like `wrangler pages deploy` (blake3 of
 base64 contents + extension, 32 hex; `blake3-wasm` is a dependency for this)
-→ choose the shard (existing placement wins; otherwise fewest files, skipping
-any shard that would pass 18,000 files) → Pages direct upload of this slug
+→ choose the shard (existing placement wins; else `--shard` if given; otherwise
+the non-reserved shard with the fewest files, skipping any shard that would pass 18,000 files) → Pages direct upload of this slug
 only (upload JWT → check-missing → upload missing → upsert-hashes) → take
 the shard lease (retried with backoff up to ~5 min) → load the local
 manifest of every other slug placed on the shard and verify it against D1
@@ -367,6 +375,8 @@ is an `orphan` (reported, never a failure).
 | Error | Meaning |
 | --- | --- |
 | `SHARDS_FULL` | No shard has room for this demo under the 18,000-file budget — add shards |
+| `UNKNOWN_SHARD` | `--shard` names no shard of `shards.js` (`wx-demos-01..11`) |
+| `SHARD_PIN_CONFLICT` | `--shard` differs from the slug's existing placement (a placed demo never moves) |
 | `SHARD_FILE_LIMIT` | The merged manifest would exceed Pages' 20,000 files |
 | `SHARD_LOCK_TIMEOUT` | Another deploy held the shard for over ~5 min |
 | `SHARD_LOCK_LOST` | The lease was taken over before the D1 write; nothing was recorded — redeploy |

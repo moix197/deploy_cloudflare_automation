@@ -20,7 +20,7 @@ import {
   slugRemoveStatements,
   slugWriteStatements,
 } from './placementStore.js';
-import { chooseShard, PAGES_FILE_LIMIT, shardNames } from './shards.js';
+import { chooseShard, isKnownShard, PAGES_FILE_LIMIT, poolShardNames, shardNames } from './shards.js';
 import { withShardLock } from './shardLock.js';
 
 function noop() {}
@@ -82,9 +82,17 @@ async function loadOtherSlugs(ctx, lease, slug, { skipStale = [] } = {}) {
   return { manifest, skipped: stale };
 }
 
-export async function pickShard(db, slug, fileCount) {
+function assertPinnable(slug, requested, placement) {
+  if (!isKnownShard(requested)) throw new CliError(`--shard ${requested} is not one of ${shardNames().join(', ')}`, 'UNKNOWN_SHARD');
+  if (placement && placement.shard !== requested) throw new CliError(`"${slug}" is placed on ${placement.shard}, not ${requested}; a placed demo never moves`, 'SHARD_PIN_CONFLICT');
+}
+
+/** `requested` (`--shard`) pins a new slug to that shard, reserved ones included; without it a new slug only goes to the pool. */
+export async function pickShard(db, slug, fileCount, requested = null) {
   const placement = await getPlacement(db, slug);
-  const shard = chooseShard({ placement, loads: placement ? {} : await readShardLoads(db), fileCount });
+  if (requested) assertPinnable(slug, requested, placement);
+  const shards = requested ? [requested] : poolShardNames();
+  const shard = chooseShard({ placement, loads: placement ? {} : await readShardLoads(db), fileCount, shards });
   if (!shard) throw new ShardsFullError(slug, fileCount);
   return shard;
 }
@@ -154,12 +162,12 @@ async function publishSlug(ctx, lease, { slug, leadId, slugManifest, skipStale }
  * slug's manifest file). `skipStale` (slug list)
  * leaves those neighbours out (offline) if stale instead of aborting.
  */
-export async function deploySharded({ dir, slug, leadId = null, skipStale = [], onProgress = noop, ...options } = {}) {
+export async function deploySharded({ dir, slug, leadId = null, skipStale = [], shard: requestedShard = null, onProgress = noop, ...options } = {}) {
   validateSlug(slug);
   const absoluteDir = resolvePath(validateDir(dir));
   const ctx = await withActiveStore(shardedContext(options));
   const assets = walkAssets(absoluteDir);
-  const shard = await pickShard(ctx.db, slug, assets.length);
+  const shard = await pickShard(ctx.db, slug, assets.length, requestedShard);
 
   onProgress('uploading');
   const { uploaded } = await uploadMissingAssets({ shard, assets, apiToken: ctx.apiToken, accountId: ctx.accountId, cloudflareFetchFn: ctx.cloudflareFetchFn });
