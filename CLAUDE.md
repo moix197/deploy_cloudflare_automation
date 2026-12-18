@@ -55,7 +55,7 @@ When implementing a feature:
 
 ## Deployment modes
 
-- factory-cli deploys demos with `--sharded` (default since 2026-11-10; `FACTORY_DEPLOY_MODE=project` there falls back to per-slug `*.pages.dev`). Sharded demos live in `wx-demos-01..10` and are served at `https://<slug>.web-express.com.ar` by the `wx-demos-router` Worker (`worker/`). Operations, limits, rollback, tokens: `.ai/decisions/sharded-demo-hosting.md`.
+- factory-cli deploys demos with `--sharded` (default since 2026-11-10; `FACTORY_DEPLOY_MODE=project` there falls back to per-slug `*.pages.dev`). Sharded demos live in `wx-demos-01..10` (client leads) and `wx-demos-11` (reserved for showcase demos, pinned with `--shard`), and are served at `https://<slug>.web-express.com.ar` by the `wx-demos-router` Worker (`worker/`). Operations, limits, rollback, tokens: `.ai/decisions/sharded-demo-hosting.md`.
 - The active manifest store is D1 state (`shard_settings.manifest_store`, default `files`), changed only by `manifests use d1|files`. `files`: `state/manifests/<shard>/<slug>.json` is the only record of what each shard serves; written + auto-committed by sharded deploys; never hand-edit, delete or move it, and deploy sharded only from this checkout. `d1`: the record is the `demo_manifests` row; no files written, any checkout can deploy. `DEMOS_MANIFEST_STORE` env is only an assertion. See the decision doc.
 - This package's `.env` token is shared with another project: never overwrite it. factory-cli supplies its own via `DEPLOYER_CLOUDFLARE_API_TOKEN`/`DEPLOYER_CLOUDFLARE_ACCOUNT_ID`.
 
