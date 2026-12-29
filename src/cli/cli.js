@@ -2,6 +2,7 @@ import { checkAuthCommand } from './commands/checkAuth.js';
 import { deployCommand } from './commands/deploy.js';
 import { listCommand } from './commands/list.js';
 import { deleteCommand } from './commands/delete.js';
+import { locationsCommand } from './commands/locations.js';
 import { manifestsCommand } from './commands/manifests.js';
 import { shardsCommand } from './commands/shards.js';
 import { CliError } from '../errors.js';
@@ -13,6 +14,7 @@ const commands = {
   delete: deleteCommand,
   shards: shardsCommand,
   manifests: manifestsCommand,
+  locations: locationsCommand,
 };
 
 function parseArgs(argv) {

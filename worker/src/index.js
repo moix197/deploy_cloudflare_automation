@@ -8,11 +8,11 @@ import {
 import { PLACEMENTS_SNAPSHOT } from './placementsSnapshot.js';
 import { trackVisit } from './visits.js';
 
-// Short: the cached origin names a deployment, so a redeploy/delete shows once it expires.
-const KNOWN_TTL_S = 15;
-// Short, so a demo deployed seconds after someone visited its host shows up quickly.
-const UNKNOWN_TTL_S = 60;
-// The last origin D1 gave for a slug, read only while D1 fails.
+// A publish or removal shows once both have expired: LOOKUP_TTL_S here plus Workers KV's own
+// cache (30 s is its minimum). Unknown slugs too, so a demo published after a visit shows as soon.
+const LOOKUP_TTL_S = 15;
+const LOCATION_CACHE_TTL_S = 30;
+// The last origin published for a slug, read only while the locations cannot be read.
 const LAST_GOOD_TTL_S = 24 * 60 * 60;
 
 function cacheKey(baseDomain, slug) {
@@ -27,22 +27,21 @@ function putText(cache, key, text, ttl) {
   return cache.put(key, new Response(text, { headers: { 'Cache-Control': `max-age=${ttl}` } }));
 }
 
-const LOOKUP_SQL = `SELECT p.shard, d.url FROM demo_placements p
-  LEFT JOIN shard_deployments d ON d.shard = p.shard WHERE p.slug = ?`;
-
-async function readOriginFromD1(slug, env) {
-  const row = await env.DB.prepare(LOOKUP_SQL).bind(slug).first();
-  return isShardName(row?.shard) ? upstreamOrigin(row.shard, row.url) : null;
+/** The slug's published origin (Workers KV, written by the deployer), or null. An unusable value counts as a failed read. */
+async function readPublishedOrigin(slug, env) {
+  const origin = await env.LOCATIONS.get(slug, { cacheTtl: LOCATION_CACHE_TTL_S });
+  if (origin !== null && !isUpstreamOrigin(origin)) throw new Error(`invalid location for ${slug}`);
+  return origin;
 }
 
-/** Keeps D1's answer: briefly for normal requests, and a placed slug's for a day in case D1 fails. */
+/** Keeps the answer: briefly for normal requests, and a published slug's for a day in case the locations fail. */
 function rememberOrigin({ slug, origin, env, ctx, cache }) {
   const lastGood = lastGoodKey(env.DEMO_BASE_DOMAIN, slug);
-  ctx.waitUntil(putText(cache, cacheKey(env.DEMO_BASE_DOMAIN, slug), origin ?? '', origin ? KNOWN_TTL_S : UNKNOWN_TTL_S));
+  ctx.waitUntil(putText(cache, cacheKey(env.DEMO_BASE_DOMAIN, slug), origin ?? '', LOOKUP_TTL_S));
   ctx.waitUntil(origin ? putText(cache, lastGood, origin, LAST_GOOD_TTL_S) : cache.delete(lastGood));
 }
 
-/** While D1 fails: the last origin it gave for the slug, else the bundled snapshot's, else null. */
+/** While the locations fail: the last origin they gave for the slug, else the bundled snapshot's, else null. */
 async function fallbackOrigin({ slug, env, cache, snapshot }) {
   const lastGood = await (await cache.match(lastGoodKey(env.DEMO_BASE_DOMAIN, slug)))?.text();
   if (isUpstreamOrigin(lastGood)) return lastGood;
@@ -52,26 +51,26 @@ async function fallbackOrigin({ slug, env, cache, snapshot }) {
 }
 
 /**
- * slug → origin serving `/<slug>/` (the shard's latest deployment), or null.
- * When D1 fails the answer comes from fallbackOrigin, cached as briefly as D1's own
- * so that D1 is retried soon but not on every request; with no fallback it throws.
+ * slug → origin serving `/<slug>/` (the deployment it was last published with), or null. Never reads D1.
+ * When the locations fail the answer comes from fallbackOrigin, cached as briefly as a normal one
+ * so that they are retried soon but not on every request; with no fallback it throws.
  */
 async function lookupOrigin({ slug, env, ctx, cache, snapshot }) {
   const key = cacheKey(env.DEMO_BASE_DOMAIN, slug);
   const cached = await cache.match(key);
   if (cached) {
     const value = await cached.text();
-    // '' = cached miss. Anything else must pass the same check as a fresh D1 value, else refetch.
+    // '' = cached miss. Anything else must pass the same check as a fresh value, else refetch.
     if (value === '') return null;
     if (isUpstreamOrigin(value)) return value;
   }
   let origin;
   try {
-    origin = await readOriginFromD1(slug, env);
+    origin = await readPublishedOrigin(slug, env);
   } catch (error) {
     const fallback = await fallbackOrigin({ slug, env, cache, snapshot });
     if (!fallback) throw error;
-    ctx.waitUntil(putText(cache, key, fallback, KNOWN_TTL_S));
+    ctx.waitUntil(putText(cache, key, fallback, LOOKUP_TTL_S));
     return fallback;
   }
   rememberOrigin({ slug, origin, env, ctx, cache });
@@ -118,11 +117,11 @@ async function proxyToShard(request, target) {
 }
 
 /**
- * `<slug>.<DEMO_BASE_DOMAIN>` → `<shard's latest deployment URL>/<slug><path>`.
- * A slug with no placement gets the branded 404. The apex, PASSTHROUGH_SUBDOMAINS
- * and non-slug hosts go on to their origin untouched. When the D1 lookup fails, the
+ * `<slug>.<DEMO_BASE_DOMAIN>` → `<the demo's deployment URL>/<slug><path>`.
+ * A slug with no published location gets the branded 404. The apex, PASSTHROUGH_SUBDOMAINS
+ * and non-slug hosts go on to their origin untouched. When that lookup fails, the
  * slug's last known origin or the bundled snapshot is used; a slug in neither goes on
- * to its origin too (a D1 outage must not turn a demo into a 404).
+ * to its origin too (an outage must not turn a demo into a 404).
  * `/__wx-owner?k=<secret>` on a demo host turns on owner mode (see owner.js);
  * pages on DEMO_NOTICE_ON get the demo banner, those on DEMO_NOTICE_OFF lose a built-in one (notice.js);
  * demo responses feed visit tracking, which never changes them (visits.js).

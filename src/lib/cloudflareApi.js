@@ -47,9 +47,10 @@ async function parseJsonBody(response) {
  * it". `CloudflareHttpError` and `CloudflareApiError` both carry the parsed
  * `errors` array/first Cloudflare error code when the body did include one,
  * so callers can branch on HTTP status AND Cloudflare error code (e.g. a 404
- * with code 8000003 meaning "slug already taken").
+ * with code 8000003 meaning "slug already taken"). `withInfo` returns `{result, info}`
+ * (`info` = `result_info`, which carries a list's cursor).
  */
-export async function cloudflareFetch(path, { apiToken, method = 'GET', body } = {}) {
+export async function cloudflareFetch(path, { apiToken, method = 'GET', body, withInfo = false } = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, buildRequestInit({ apiToken, method, body }));
   const payload = await parseJsonBody(response);
 
@@ -62,7 +63,7 @@ export async function cloudflareFetch(path, { apiToken, method = 'GET', body } =
   if (!payload.success) {
     throw new CloudflareApiError(payload.errors);
   }
-  return payload.result;
+  return withInfo ? { result: payload.result, info: payload.result_info } : payload.result;
 }
 
 export async function verifyToken({ apiToken }) {

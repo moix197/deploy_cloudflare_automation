@@ -54,7 +54,7 @@ test('publicLocation strips the /<slug> prefix from shard redirects only', () =>
 });
 
 /**
- * `placements`: slug → shard, or slug → {shard, url} (url = the shard's deployment URL in D1).
+ * `placements`: slug → published origin, or slug → shard (published at DEPLOYMENT). Looking anything up in D1 throws.
  * `run` answers write statements (recorded in `runs`); default: one row changed.
  */
 function fakeEnv(placements, { run = async () => ({ meta: { changes: 1 } }) } = {}) {
@@ -65,16 +65,17 @@ function fakeEnv(placements, { run = async () => ({ meta: { changes: 1 } }) } = 
     runs,
     env: {
       DEMO_BASE_DOMAIN: BASE,
+      LOCATIONS: {
+        get: async (slug) => {
+          queries.push(slug);
+          const published = placements[slug] ?? null;
+          return published === 'wx-demos-03' ? DEPLOYMENT : published;
+        },
+      },
       DB: {
         prepare: (sql) => ({
           bind: (...params) => ({
-            first: async () => {
-              const [slug] = params;
-              queries.push({ sql, slug });
-              const placement = placements[slug];
-              if (!placement) return null;
-              return typeof placement === 'string' ? { shard: placement, url: DEPLOYMENT } : placement;
-            },
+            first: async () => assert.fail('serving a demo read D1'),
             run: async () => {
               runs.push({ sql, params });
               return run();
@@ -128,8 +129,8 @@ test('a placed demo is proxied to its shard path and the lookup is cached', asyn
   assert.match(cache.entries.values().next().value.headers.get('Cache-Control'), /max-age=15/);
 });
 
-test('a shard with no deployment URL in D1 is proxied through its pages.dev alias', async () => {
-  const { env } = fakeEnv({ demo: { shard: 'wx-demos-03', url: null } });
+test('a demo published at its shard alias is proxied through it', async () => {
+  const { env } = fakeEnv({ demo: 'https://wx-demos-03.pages.dev' });
   const { calls, fetchFn } = recordingFetch();
   await handleRequest(new Request('https://demo.web-express.com.ar/x'), env, fakeCtx(), { fetchFn, cache: fakeCache() });
   assert.equal(calls[0].url, 'https://wx-demos-03.pages.dev/demo/x');
@@ -157,10 +158,10 @@ test('an unknown demo host gets the branded 404 page and the miss is cached', as
   assert.equal(head.status, 404);
   assert.equal(calls.length, 0);
   assert.equal(queries.length, 1);
-  assert.match(cache.entries.values().next().value.headers.get('Cache-Control'), /max-age=60/);
+  assert.match(cache.entries.values().next().value.headers.get('Cache-Control'), /max-age=15/);
 });
 
-test('the apex, www, PASSTHROUGH_SUBDOMAINS and non-slug hosts pass through without D1', async () => {
+test('the apex, www, PASSTHROUGH_SUBDOMAINS and non-slug hosts pass through without a lookup', async () => {
   const { env, queries } = fakeEnv({});
   env.PASSTHROUGH_SUBDOMAINS = 'mail';
   const { calls, fetchFn } = recordingFetch(() => new Response('origin'));
@@ -173,12 +174,14 @@ test('the apex, www, PASSTHROUGH_SUBDOMAINS and non-slug hosts pass through with
   assert.equal(queries.length, 0);
 });
 
-test('a malformed shard value in D1 is treated as unknown (404, never proxied)', async () => {
-  const { env } = fakeEnv({ demo: { shard: 'evil.example.com', url: null } });
+test('an invalid published origin is never proxied: it counts as a failed lookup', async () => {
+  const { env } = fakeEnv({ demo: 'https://evil.example.com' });
   const { calls, fetchFn } = recordingFetch();
-  const response = await handleRequest(new Request('https://demo.web-express.com.ar/'), env, fakeCtx(), { fetchFn, cache: fakeCache() });
-  assert.equal(response.status, 404);
-  assert.equal(calls.length, 0);
+  const request = new Request('https://demo.web-express.com.ar/');
+  await handleRequest(request, env, fakeCtx(), { fetchFn, cache: fakeCache(), snapshot: {} });
+  assert.deepEqual(calls, [request]);
+  await handleRequest(request, env, fakeCtx(), { fetchFn, cache: fakeCache(), snapshot: { demo: ['wx-demos-03', DEPLOYMENT] } });
+  assert.equal(calls[1].url, `${DEPLOYMENT}/demo/`);
 });
 
 test('non-GET/HEAD requests to a demo get 405 and never reach the shard', async () => {
@@ -190,9 +193,9 @@ test('non-GET/HEAD requests to a demo get 405 and never reach the shard', async 
   assert.equal(calls.length, 0);
 });
 
-test('a D1 lookup failure for a slug with no fallback passes the request through and is not cached', async () => {
+test('a failed lookup for a slug with no fallback passes the request through and is not cached', async () => {
   const { env } = fakeEnv({});
-  env.DB = { prepare: () => ({ bind: () => ({ first: async () => { throw new Error('d1 down'); } }) }) };
+  env.LOCATIONS = { get: async () => { throw new Error('kv down'); } };
   const cache = fakeCache();
   const ctx = fakeCtx();
   const { calls, fetchFn } = recordingFetch();
@@ -207,18 +210,18 @@ const SHORT_KEY = `https://${BASE}/__demo-origin/demo`;
 const LAST_GOOD_KEY = `https://${BASE}/__demo-origin-last-good/demo`;
 const SNAPSHOT_ORIGIN = 'https://89abcdef.wx-demos-04.pages.dev';
 
-/** An env whose D1 answers `placements` until `state.down`, counting lookups in `state.lookups`. */
+/** An env whose locations and D1 answer until `state.down`, counting lookups in `state.lookups`. */
 function flakyEnv(placements) {
   const { env } = fakeEnv(placements);
   const state = { down: false, lookups: 0 };
   const { prepare } = env.DB;
-  const failing = { bind: () => ({
-    first: async () => { throw new Error('d1 down'); },
-    run: async () => { throw new Error('d1 down'); },
-  }) };
-  env.DB.prepare = (sql) => {
-    if (sql.startsWith('SELECT')) state.lookups += 1;
-    return state.down ? failing : prepare(sql);
+  const { get } = env.LOCATIONS;
+  const failing = { bind: () => ({ run: async () => { throw new Error('d1 down'); } }) };
+  env.DB.prepare = (sql) => (state.down ? failing : prepare(sql));
+  env.LOCATIONS.get = async (slug) => {
+    state.lookups += 1;
+    if (state.down) throw new Error('kv down');
+    return get(slug);
   };
   return { env, state };
 }
@@ -231,7 +234,7 @@ async function visitDemo({ env, cache, snapshot = {}, host = 'demo' }) {
   return { response, url: calls[0]?.url };
 }
 
-test('D1 down: the last good origin wins over the snapshot, and D1 is not asked on every request', async () => {
+test('locations down: the last good origin wins over the snapshot, and they are not asked on every request', async () => {
   const { env, state } = flakyEnv({ demo: 'wx-demos-03' });
   const cache = fakeCache();
   await visitDemo({ env, cache });
@@ -246,7 +249,7 @@ test('D1 down: the last good origin wins over the snapshot, and D1 is not asked 
   assert.match(cache.entries.get(SHORT_KEY).headers.get('Cache-Control'), /max-age=15/);
 });
 
-test('D1 down: without a last good origin the snapshot serves the page, also with visit tracking on', async () => {
+test('locations and D1 down: without a last good origin the snapshot serves the page, also with visit tracking on', async () => {
   const { env, state } = flakyEnv({});
   state.down = true;
   env.VISIT_SALT = 'salt';
@@ -258,7 +261,7 @@ test('D1 down: without a last good origin the snapshot serves the page, also wit
   assert.equal(cache.entries.has(LAST_GOOD_KEY), false);
 });
 
-test('D1 down: slugs in no fallback, Object.prototype names and invalid fallback values are never proxied', async () => {
+test('locations down: slugs in no fallback, Object.prototype names and invalid fallback values are never proxied', async () => {
   const { env, state } = flakyEnv({});
   state.down = true;
   for (const [host, snapshot] of [['demo', {}], ['constructor', {}], ['demo', { demo: ['evil.example.com', 'https://evil.example.com'] }]]) {
@@ -270,7 +273,7 @@ test('D1 down: slugs in no fallback, Object.prototype names and invalid fallback
   }
 });
 
-test('D1 back: it is the truth again, and a deleted placement is a 404 that also drops the last good origin', async () => {
+test('locations back: they are the truth again, and a removed demo is a 404 that also drops the last good origin', async () => {
   const { env, state } = flakyEnv({});
   const cache = fakeCache();
   cache.entries.set(LAST_GOOD_KEY, new Response(DEPLOYMENT));
@@ -527,6 +530,23 @@ test('publicLocation collapses leading slashes so a shard redirect never goes of
   assert.equal(publicLocation('/demo/a//b', ctx), '/a//b');
 });
 
+test('page views and files of a demo never read D1; the only D1 statements are the visit writes', async () => {
+  const { env, runs } = fakeEnv({ demo: 'wx-demos-03' });
+  await visitDemo({ env, cache: fakeCache() });
+  assert.equal(runs.length, 0);
+  env.VISIT_SALT = 'salt';
+  await visitDemo({ env, cache: fakeCache() });
+  assert.deepEqual(runs.map(({ sql }) => sql.slice(0, 23)), ['INSERT INTO demo_visits']);
+});
+
+test('a visit write that never finishes does not hold up the page', async () => {
+  const { env } = fakeEnv({ demo: 'wx-demos-03' }, { run: () => new Promise(() => {}) });
+  env.VISIT_SALT = 'salt';
+  const { fetchFn } = recordingFetch(() => new Response('page', { headers: { 'Content-Type': 'text/html' } }));
+  const response = await handleRequest(new Request('https://demo.web-express.com.ar/'), env, fakeCtx(), { fetchFn, cache: fakeCache() });
+  assert.equal(await response.text(), 'page');
+});
+
 test('isUpstreamOrigin accepts only shard deployment URLs and shard aliases', () => {
   assert.ok(isUpstreamOrigin(DEPLOYMENT));
   assert.ok(isUpstreamOrigin('https://wx-demos-03.pages.dev'));
@@ -535,7 +555,7 @@ test('isUpstreamOrigin accepts only shard deployment URLs and shard aliases', ()
   }
 });
 
-test('a cached origin that fails validation is ignored and re-read from D1', async () => {
+test('a cached origin that fails validation is ignored and looked up again', async () => {
   const { env, queries } = fakeEnv({ demo: 'wx-demos-03' });
   const cache = fakeCache();
   await cache.put('https://web-express.com.ar/__demo-origin/demo', new Response('https://evil.example.com'));

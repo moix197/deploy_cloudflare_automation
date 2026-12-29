@@ -22,7 +22,14 @@ DEMO_NOTICE_OFF = ""
 # Secrets (never in this file): VISIT_SALT (visit tracking off without it) and
 # OWNER_LINK_SECRET (owner link off without it). See README "Routing Worker".
 
-# factory-cli's production D1 "web-express" (holds demo_placements and demo_visits).
+# Where each demo is served: slug -> origin, written by the deployer at every publish and removal
+# (src/lib/sharded/locations.js reads the id from here; keep these three lines together).
+# Placeholder until the namespace exists: the deployer then writes nothing and a Worker deploy is refused.
+[[kv_namespaces]]
+binding = "LOCATIONS"
+id = "REPLACE_WITH_NAMESPACE_ID"
+
+# factory-cli's production D1 "web-express"; the Worker only records visits there (demo_visits).
 [[d1_databases]]
 binding = "DB"
 database_name = "web-express"

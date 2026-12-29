@@ -14,15 +14,36 @@ export function jwt(expSeconds) {
   return `${part({ alg: 'none' })}.${part({ exp: expSeconds })}.sig`;
 }
 
-/** Stands in for the Pages API: remembers stored hashes per shard and every deployment's manifest. */
+/**
+ * Stands in for the Pages API: remembers stored hashes per shard and every deployment's manifest.
+ * `locations` is the Workers KV namespace
+ * (slug -> origin; pages of `listPage` keys); `failLocations` makes its writes fail with that error.
+ */
 export function fakePages() {
   const stored = new Map();
   const deployments = [];
   const uploads = [];
   const upserts = [];
+  const locations = new Map();
+  const state = { failLocations: null, listPage: 1000 };
   const hashesOf = (shard) => stored.get(shard) ?? stored.set(shard, new Set()).get(shard);
   let tokenShard;
+  const answerLocations = (path, method, body) => {
+    if (path.startsWith('/keys?')) {
+      const start = Number(new URLSearchParams(path.slice(6)).get('cursor') ?? 0);
+      const end = start + state.listPage;
+      const result = [...locations].slice(start, end).map(([name, origin]) => ({ name, metadata: { origin } }));
+      return { result, info: { cursor: end < locations.size ? String(end) : '' } };
+    }
+    if (state.failLocations) throw state.failLocations;
+    if (path === '/bulk' && method === 'PUT') for (const { key, value } of body) locations.set(key, value);
+    else if (path === '/bulk/delete' && method === 'POST') for (const key of body) locations.delete(key);
+    else throw new Error(`unexpected ${method} ${path}`);
+    return { unsuccessful_keys: [] };
+  };
   const cloudflareFetchFn = async (path, { method = 'GET', body } = {}) => {
+    const kv = path.match(/^\/accounts\/acc\/storage\/kv\/namespaces\/[0-9a-f]{32}(\/.*)$/);
+    if (kv) return answerLocations(kv[1], method, body);
     const token = path.match(/^\/accounts\/acc\/pages\/projects\/([^/]+)\/upload-token$/);
     if (token) {
       tokenShard = token[1];
@@ -45,7 +66,7 @@ export function fakePages() {
     }
     throw new Error(`unexpected ${method} ${path}`);
   };
-  return { cloudflareFetchFn, deployments, uploads, upserts };
+  return { cloudflareFetchFn, deployments, uploads, upserts, locations, state };
 }
 
 function makeSite(files) {

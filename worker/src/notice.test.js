@@ -9,7 +9,7 @@ import { handleRequest } from './index.js';
 const PAGE = '<!doctype html><html><head><title>Demo</title></head><body><main>Hola</main></body></html>';
 const SHARD_ETAG = '"abc"';
 const ON = `W/"abc-wxn-on-${NOTICE_VERSION}"`;
-const env = (vars) => ({ DEMO_BASE_DOMAIN: 'web-express.com.ar', ...vars, DB: { prepare: () => ({ bind: () => ({ first: async () => ({ shard: 'wx-demos-03', url: 'https://0123abcd.wx-demos-03.pages.dev' }) }) }) } });
+const env = (vars) => ({ DEMO_BASE_DOMAIN: 'web-express.com.ar', ...vars, LOCATIONS: { get: async () => 'https://0123abcd.wx-demos-03.pages.dev' } });
 const cache = { match: async () => undefined, put: async () => {} };
 
 /** Asks the Worker for a page of `demo`; the shard answers like Pages: 304 on its own ETag. */

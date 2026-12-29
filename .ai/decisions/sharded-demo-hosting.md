@@ -13,10 +13,9 @@ Opt-in `--sharded` mode (default mode untouched):
 
 - 11 projects `wx-demos-01..11` (`shards init`, idempotent; 11 is reserved, below). A demo lives at
   `/<slug>/` of one shard; the Worker in `worker/` serves it at
-  `<slug>.web-express.com.ar` by proxying to the shard's latest deployment URL
-  `https://<id8>.<shard>.pages.dev/<slug>/…` (D1 `shard_deployments`, migration
-  0009), falling back to the `<shard>.pages.dev` alias only when that row is
-  missing or invalid.
+  `<slug>.web-express.com.ar` by proxying to the deployment URL it was published with,
+  `https://<id8>.<shard>.pages.dev/<slug>/…` (Workers KV `LOCATIONS`, see 2026-12-29 below),
+  or to the `<shard>.pages.dev` alias when no valid deployment URL was recorded.
 - Each live demo's manifest is a file in this repo, committed to git:
   `state/manifests/<shard>/<slug>.json` = `{slug, shard, leadId, fileCount,
   fingerprint, deployedAt, deploymentUrl, files: {"/<slug>/<path>": hash}}`
@@ -247,7 +246,12 @@ redirects or shorteners: the Worker already sees every request.
   Real subdomains must be listed in the `PASSTHROUGH_SUBDOMAINS` wrangler var
   (`www` is always included) or they get that 404 too; anything that is not a
   single slug label still passes through to the `AAAA 100::` placeholder (522).
-- (2026-12-29) When the D1 lookup throws (that day: free daily row reads used up, every demo 522) the Worker uses the slug's last good origin (Cache API, 1 day), then the bundled `worker/src/placementsSnapshot.js` (regenerate with `node worker/scripts/updatePlacementsSnapshot.js` before a Worker deploy); a slug in neither passes through, not cached.
+- (2026-12-29) Serving a demo never reads D1 (that day D1's free daily row reads ran out and every demo answered 522).
+  The deployer publishes one Workers KV entry per demo and the Worker reads it; D1 stays the record, `locations sync`
+  compares and repairs. If KV fails: last good origin (Cache API, 1 day), then the bundled `worker/src/placementsSnapshot.js`;
+  a slug in neither passes through, not cached. Rejected: one static JSON on a Pages project (one list for all shards, so
+  parallel deploys would need a global lock and an extra Pages deploy each) and a list built into the Worker only (a Worker
+  deploy per publish; same race). Details and rollout: README "Published locations".
 - The Worker serves `/<slug>/404.html` with status 404 for a shard 404 when it exists.
 - Assets' content type comes from a curated subset of mime@3
   (`src/lib/sharded/contentType.js`); unlisted extensions upload as

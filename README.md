@@ -242,9 +242,9 @@ The registry lives in factory-cli's D1 database (schema: factory-cli
 
 | Table | Holds |
 | --- | --- |
-| `demo_placements(slug, shard, lead_id, file_count, updated_at, fingerprint)` | which shard serves each slug (the Worker reads this) and the fingerprint + deploy time its local manifest must match |
+| `demo_placements(slug, shard, lead_id, file_count, updated_at, fingerprint)` | which shard serves each slug and the fingerprint + deploy time its local manifest must match |
 | `shard_locks(shard, holder, expires_at)` | a 5 min lease per shard serializing verify → deploy → write |
-| `shard_deployments(shard, url, updated_at)` | each shard's latest deployment URL (`https://<id8>.<shard>.pages.dev`), which the Worker proxies to |
+| `shard_deployments(shard, url, updated_at)` | each shard's latest deployment URL (`https://<id8>.<shard>.pages.dev`) |
 
 Credentials resolve as explicit args > `DEPLOYER_CLOUDFLARE_API_TOKEN` /
 `DEPLOYER_CLOUDFLARE_ACCOUNT_ID` in process.env > package `.env` >
@@ -253,7 +253,7 @@ Credentials resolve as explicit args > `DEPLOYER_CLOUDFLARE_API_TOKEN` /
 package's shared `.env`; with `DEPLOYER_*` unset nothing changes.
 
 Extra configuration: `DEMOS_D1_DATABASE_ID` (package `.env`/env, or
-`--d1-database <id>`), and the token needs **D1 Edit** on top of Pages Edit.
+`--d1-database <id>`), and the token needs **D1 Edit** and **Workers KV Storage Edit** (published locations, see "Routing Worker") on top of Pages Edit.
 
 ### `shards init`
 
@@ -395,16 +395,16 @@ is an `orphan` (reported, never a failure).
 ### Routing Worker (`worker/`)
 
 `worker/wrangler.toml` routes `*.web-express.com.ar/*` to `worker/src/index.js`,
-which maps `<slug>` → the shard's latest deployment URL through the `DB` D1 binding (cached ~15 s,
-unknown slugs ~1 min, via the Cache API) and proxies GET/HEAD to
+which maps `<slug>` → the deployment URL the demo was published with (see "Published locations";
+D1 is never read to serve a page or file) and proxies GET/HEAD to
 `https://<id8>.<shard>.pages.dev/<slug><path>?<query>` (the `<shard>.pages.dev`
-alias only when D1 has no valid deployment URL: the alias can keep serving a
+alias only when no valid deployment URL is recorded: the alias can keep serving a
 superseded deployment from Pages' edge cache, `s-maxage=604800`), rewriting Pages' own
-redirects back to public paths. A slug with no placement gets a branded
+redirects back to public paths. A slug with no published location gets a branded
 "Demo no encontrada" page with status 404 (`worker/src/notFound.js`). The apex,
 `www` and the names in the `PASSTHROUGH_SUBDOMAINS` wrangler var (comma-separated;
 add a name there whenever a real DNS record is added, then redeploy the Worker) pass
-through with `fetch(request)`; when the D1 lookup fails see "D1 outage fallback"; other methods on a demo get 405. Every proxied demo response gets
+through with `fetch(request)`; when the lookup fails see "Published locations"; other methods on a demo get 405. Every proxied demo response gets
 `X-Robots-Tag: noindex, nofollow`, HSTS (1 year), `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: strict-origin-when-cross-origin` and a CSP holding only
 `frame-ancestors 'self' https://web-express.com.ar https://web-express-tracker.pages.dev`
@@ -412,30 +412,58 @@ through with `fetch(request)`; when the D1 lookup fails see "D1 outage fallback"
 break the shared `library.js`, fonts and 3D assets. Framing a demo from another
 of our origins means adding it there and redeploying the Worker. The `Cookie`
 header (incl. the `wx_owner` token) is stripped from the request to the shard.
-A cached origin is re-checked like a fresh D1 value (shard deployment URL or
-alias, else re-read from D1), and rewritten redirects collapse leading `//`
+A cached origin is re-checked like a fresh value (shard deployment URL or
+alias, else looked up again), and rewritten redirects collapse leading `//`
 (or `/\`) so a Location can never become protocol-relative.
 
-#### D1 outage fallback
+#### Published locations
 
-When the D1 lookup throws (outage, or the free plan's daily row reads used up until 00:00 UTC),
-the Worker takes the slug's origin from, in order:
+Workers KV namespace `LOCATIONS` holds one entry per demo, `<slug>` -> `https://<id8>.<shard>.pages.dev`
+(`src/lib/sharded/locations.js`). `deploy --sharded` writes the demo's own entry and `delete --sharded` removes it
+(also those of `--skip-stale` neighbours taken offline), under the shard's lease and after the D1 commit, so deploys at
+the same time never overwrite each other. Other demos keep their entry: a deployment is immutable and still holds them.
+The Worker keeps an answer 15 s (Cache API) on top of KV's own 30 s cache, so a change usually shows within 45 s;
+Cloudflare gives no upper bound for KV. Free plan per day: 100,000 reads (at most one per request) and 1,000 writes (one per publish).
 
-1. the last origin D1 gave for it (Cache API, up to 1 day, per Cloudflare colo; removed when D1 says the slug has no placement);
-2. `worker/src/placementsSnapshot.js`, a generated `slug -> [shard, deployment URL]` list bundled with the Worker;
+Both sides take the namespace id from `worker/wrangler.toml`. While it is the placeholder, publishing works as before,
+writes no entry (`location: null` in the JSON output) and the Worker cannot be deployed. If only the entry fails, the
+command ends with `LOCATION_NOT_PUBLISHED`: the demo is live and recorded in D1; run the sync.
+
+D1 stays the record. Compare the entries with it (read only), and repair or fill them for the first time with `--apply`:
+
+```
+node bin/cloudflare-pages-deploy.js locations sync [--apply] [--d1-database <id>] --json
+```
+
+It prints `{status: same|different|repaired, placed, published, write: [slugs], remove: [slugs]}`. Run it after anything
+that published with an older checkout of this repo.
+
+When the lookup fails, the Worker takes the origin from, in order:
+
+1. the last origin published for the slug (Cache API, up to 1 day, per Cloudflare location; dropped when the slug has no entry);
+2. `worker/src/placementsSnapshot.js`, a generated list bundled with the Worker;
 3. nothing: the request passes through (522), never cached.
 
-The answer is cached ~15 s like a normal one, so D1 is retried soon and is the truth again as soon as
-it answers. During an outage a demo deleted after the snapshot was made can show again.
-
-Regenerate the snapshot while D1 works (after publishing demos, and before any Worker deploy), then commit
-and deploy the Worker. It only reads D1; credentials and `DEMOS_D1_DATABASE_ID` resolve as for sharded deploys:
+The answer is cached 15 s like a normal one. During an outage a demo removed after the snapshot was made can show again.
+Regenerate the snapshot from D1 (read only) before a Worker deploy, and commit it:
 
 ```
 node worker/scripts/updatePlacementsSnapshot.js
 ```
 
+Switching a running Worker from D1 to the locations, in order:
+
+1. `pnpm exec wrangler kv namespace create LOCATIONS`; put its id in `worker/wrangler.toml`; add Workers KV Storage Edit to the deployer's token.
+2. Merge and pull every checkout that publishes (factory-cli's `FACTORY_DEPLOYER_DIR`): from here publishes write entries.
+3. `locations sync --apply`, then `locations sync` must say `same`.
+4. Regenerate the snapshot, commit, `pnpm exec wrangler deploy --config worker/wrangler.toml`.
+
+Way back: `pnpm exec wrangler rollback --config worker/wrangler.toml`; the earlier Worker reads D1, which is kept as before.
+
 #### Demo-visit tracking
+
+D1 rows per visit (measured on a local D1 with 5,000 visits; index use keeps it independent of the table's size): a new
+visit reads 5 and writes 4 (row + indexes), its first asset reads 2 and writes 1, a repeat within 30 min reads 3 and writes 0.
 
 Each demo page view (GET answered 200 `text/html`, or 304 when the request
 has `Sec-Fetch-Dest: document`, i.e. a browser revisit) writes at most one row to
