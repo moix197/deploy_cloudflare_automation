@@ -1,5 +1,5 @@
-// sha256 899b1f88f0cc0502f4ec463e9c37f43bea30baa593b85a7e1bcc252d83351c42 of the lines after the next: factory-cli src/demo/skeleton/demo-notice.js, copied by its scripts/demo-notice-copy.mjs. Never edit here.
-export const NOTICE_VERSION = '899b1f88';
+// sha256 6e10a2c02f3c5e35d6c309026f965eb5067e989fdc8bd1eec07ae2ff278c5265 of the lines after the next: factory-cli src/demo/skeleton/demo-notice.js, copied by its scripts/demo-notice-copy.mjs. Never edit here.
+export const NOTICE_VERSION = '6e10a2c0';
 // The banner of our demos: fixed at the bottom, one line on a computer, two on a phone. The only place for its text, look and
 // behaviour: a new demo builds it in (demoNotice() in vite.config.js, withDemoNotice(html) in any other build), and the hosting
 // Worker adds this very file to the recent demos on its list. No imports, plain strings: it runs in Node and in a Worker, and
@@ -32,7 +32,7 @@ button:hover{background:#2b2e35}
 a:focus-visible,button:focus-visible{outline:2px solid #d9bf87;outline-offset:-4px}
 @media (max-width:899px){.bar{justify-content:space-between;gap:8px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:calc(44px + env(safe-area-inset-right,0px));font-size:12px;line-height:15px}.wide{display:none}.phone{display:inline}a{gap:4px;padding:0 2px}button{right:env(safe-area-inset-right,0px)}}
 @media (max-width:411px){.more{display:none}}
-@media (max-width:389px){.bar{gap:6px;padding-left:max(10px,env(safe-area-inset-left,0px))}a{gap:3px;padding:0}a svg{width:14px}.by{font-size:11px}}
+@media (max-width:389px){.bar{gap:4px;padding-left:max(8px,env(safe-area-inset-left,0px))}a{gap:3px;padding:0}a svg{width:13px}.by{font-size:11px}}
 @media print{:host{display:none!important}}`;
 
 // In the page, right after the bar. Without it the bar stands, only without the X.
