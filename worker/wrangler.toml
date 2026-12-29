@@ -14,6 +14,10 @@ DEMO_BASE_DOMAIN = "web-express.com.ar"
 # Real subdomains (non-wildcard DNS names) that must never get the demo 404; www is always included.
 # Add a name here when you add a DNS record for it, then redeploy the Worker.
 PASSTHROUGH_SUBDOMAINS = "www,zmail._domainkey,lib"
+# The demo banner (src/notice.js), comma-separated slugs; redeploy the Worker after a change.
+# ON: recent demos built without it get it while they are delivered. OFF: sold ones, a built-in banner is taken out.
+DEMO_NOTICE_ON = ""
+DEMO_NOTICE_OFF = ""
 
 # Secrets (never in this file): VISIT_SALT (visit tracking off without it) and
 # OWNER_LINK_SECRET (owner link off without it). See README "Routing Worker".
