@@ -1,13 +1,13 @@
-// sha256 056b915bbefeae6db84c6a6d42464d67b4749a089a110cf9fc896674f9e6f39b of the lines after the next: factory-cli src/demo/skeleton/demo-notice.js, copied by its scripts/demo-notice-copy.mjs. Never edit here.
-export const NOTICE_VERSION = '056b915b';
+// sha256 53c82e8dcee504ce1e5ac454cb070b6a8649cc1fd71386c5a0f02ae1e035b4d9 of the lines after the next: factory-cli src/demo/skeleton/demo-notice.js, copied by its scripts/demo-notice-copy.mjs. Never edit here.
+export const NOTICE_VERSION = '53c82e8d';
 // The banner of our demos: fixed at the bottom, one line on a computer, two on a phone. The only place for its text, look and
 // behaviour: a new demo builds it in (demoNotice() in vite.config.js, withDemoNotice(html) in any other build), and the hosting
 // Worker adds this very file to the recent demos on its list. No imports, plain strings: it runs in Node and in a Worker, and
 // their bundlers cannot change what the page gets. Rules: .ai/pipeline/demo-notice.md
 
 const TEXT = 'Este sitio es una demostración: puede tener errores y se puede modificar todo lo que necesites.';
-/** The same sentence in the room a phone has. */
-const TEXT_PHONE = 'Demo: puede tener errores y se puede modificar a tu gusto.';
+/** The same sentence in the room a phone has; a narrow one leaves out its last words, so it stays on two lines. */
+const TEXT_PHONE = 'Demo: puede tener errores y se puede modificar<span class="more"> a tu gusto</span>.';
 const SITE = 'https://web-express.com.ar';
 
 /** The bar's height; a page's own fixed things may use it: bottom: calc(1rem + var(--demo-notice, 0px)). */
@@ -24,12 +24,14 @@ const STYLE = `:host{all:initial!important;position:fixed!important;inset:auto 0
 p{margin:0}
 .phone{display:none}
 a{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 6px;color:#fff;font-weight:600;text-decoration:none;white-space:nowrap;pointer-events:auto}
+.by{color:#b9b6ae;font-weight:400}
 a:hover{text-decoration:underline;text-underline-offset:3px}
 button{position:absolute;top:0;right:max(4px,env(safe-area-inset-right,0px));width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;border:0;background:none;color:#fff;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
 button[hidden]{display:none}
 button:hover{background:#2b2e35}
 a:focus-visible,button:focus-visible{outline:2px solid #d9bf87;outline-offset:-4px}
-@media (max-width:899px){.bar{justify-content:space-between;gap:8px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(48px,env(safe-area-inset-right,0px));font-size:12px;line-height:15px}.wide{display:none}.phone{display:inline}a{gap:5px;padding:0 4px}}
+@media (max-width:899px){.bar{justify-content:space-between;gap:8px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:calc(44px + env(safe-area-inset-right,0px));font-size:12px;line-height:15px}.wide{display:none}.phone{display:inline}a{gap:4px;padding:0 2px}button{right:env(safe-area-inset-right,0px)}}
+@media (max-width:389px){.more{display:none}.bar{gap:6px;padding-left:max(10px,env(safe-area-inset-left,0px))}a{padding:0 1px}a svg{width:15px}}
 @media print{:host{display:none!important}}`;
 
 // In the page, right after the bar. Without it the bar stands, only without the X.
@@ -195,7 +197,7 @@ x.addEventListener('click',()=>{
 /** What stands in the head: the height, for the page's own fixed things, and the room at the end of the page. */
 export const NOTICE_HEAD = `<style data-demo-notice>:root{--demo-notice:${HEIGHT}}${ROOM}{display:block;height:var(--demo-notice);pointer-events:none}@media print{${ROOM}{display:none}}</style>`;
 /** What stands at the end of the body: the room, the bar and its script. */
-export const NOTICE_BODY = `<${ROOM} aria-hidden="true"></${ROOM}><${TAG} data-demo-notice role="complementary" aria-label="Aviso: sitio de demostración" lang="es-AR"><template shadowrootmode="open"><style>${STYLE}</style><div class="bar"><p><span class="wide">${TEXT}</span><span class="phone">${TEXT_PHONE}</span></p><a href="${SITE}" target="_blank" rel="noopener" aria-label="Web Express, creadores de este sitio (se abre en una pestaña nueva)">${LOGO}<span>Web Express</span></a><button type="button" hidden aria-label="Cerrar aviso"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></template></${TAG}><script data-demo-notice>${SCRIPT}</script>`;
+export const NOTICE_BODY = `<${ROOM} aria-hidden="true"></${ROOM}><${TAG} data-demo-notice role="complementary" aria-label="Aviso: sitio de demostración" lang="es-AR"><template shadowrootmode="open"><style>${STYLE}</style><div class="bar"><p><span class="wide">${TEXT}</span><span class="phone">${TEXT_PHONE}</span></p><a href="${SITE}" target="_blank" rel="noopener" aria-label="Hecho por Web Express (se abre en una pestaña nueva)"><span class="by">Hecho por</span>${LOGO}<span>Web Express</span></a><button type="button" hidden aria-label="Cerrar aviso"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></template></${TAG}><script data-demo-notice>${SCRIPT}</script>`;
 
 /** Whether a page already carries the banner: it never gets a second one. */
 export const hasDemoNotice = (html) => html.includes(`<${TAG}`);
