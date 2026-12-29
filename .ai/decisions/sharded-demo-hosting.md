@@ -247,7 +247,8 @@ redirects or shorteners: the Worker already sees every request.
   Real subdomains must be listed in the `PASSTHROUGH_SUBDOMAINS` wrangler var
   (`www` is always included) or they get that 404 too; anything that is not a
   single slug label still passes through to the `AAAA 100::` placeholder (522).
-- The Worker passes requests through when the D1 lookup throws (not cached) and serves `/<slug>/404.html` with status 404 for a shard 404 when it exists.
+- (2026-12-29) When the D1 lookup throws (that day: free daily row reads used up, every demo 522) the Worker uses the slug's last good origin (Cache API, 1 day), then the bundled `worker/src/placementsSnapshot.js` (regenerate with `node worker/scripts/updatePlacementsSnapshot.js` before a Worker deploy); a slug in neither passes through, not cached.
+- The Worker serves `/<slug>/404.html` with status 404 for a shard 404 when it exists.
 - Assets' content type comes from a curated subset of mime@3
   (`src/lib/sharded/contentType.js`); unlisted extensions upload as
   `application/octet-stream`.

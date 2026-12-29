@@ -404,8 +404,7 @@ redirects back to public paths. A slug with no placement gets a branded
 "Demo no encontrada" page with status 404 (`worker/src/notFound.js`). The apex,
 `www` and the names in the `PASSTHROUGH_SUBDOMAINS` wrangler var (comma-separated;
 add a name there whenever a real DNS record is added, then redeploy the Worker) pass
-through with `fetch(request)`, and so does any host when the D1 lookup fails (never
-cached); other methods on a demo get 405. Every proxied demo response gets
+through with `fetch(request)`; when the D1 lookup fails see "D1 outage fallback"; other methods on a demo get 405. Every proxied demo response gets
 `X-Robots-Tag: noindex, nofollow`, HSTS (1 year), `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: strict-origin-when-cross-origin` and a CSP holding only
 `frame-ancestors 'self' https://web-express.com.ar https://web-express-tracker.pages.dev`
@@ -416,6 +415,25 @@ header (incl. the `wx_owner` token) is stripped from the request to the shard.
 A cached origin is re-checked like a fresh D1 value (shard deployment URL or
 alias, else re-read from D1), and rewritten redirects collapse leading `//`
 (or `/\`) so a Location can never become protocol-relative.
+
+#### D1 outage fallback
+
+When the D1 lookup throws (outage, or the free plan's daily row reads used up until 00:00 UTC),
+the Worker takes the slug's origin from, in order:
+
+1. the last origin D1 gave for it (Cache API, up to 1 day, per Cloudflare colo; removed when D1 says the slug has no placement);
+2. `worker/src/placementsSnapshot.js`, a generated `slug -> [shard, deployment URL]` list bundled with the Worker;
+3. nothing: the request passes through (522), never cached.
+
+The answer is cached ~15 s like a normal one, so D1 is retried soon and is the truth again as soon as
+it answers. During an outage a demo deleted after the snapshot was made can show again.
+
+Regenerate the snapshot while D1 works (after publishing demos, and before any Worker deploy), then commit
+and deploy the Worker. It only reads D1; credentials and `DEMOS_D1_DATABASE_ID` resolve as for sharded deploys:
+
+```
+node worker/scripts/updatePlacementsSnapshot.js
+```
 
 #### Demo-visit tracking
 
