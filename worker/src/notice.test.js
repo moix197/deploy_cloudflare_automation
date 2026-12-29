@@ -13,12 +13,12 @@ const env = (vars) => ({ DEMO_BASE_DOMAIN: 'web-express.com.ar', ...vars, DB: { 
 const cache = { match: async () => undefined, put: async () => {} };
 
 /** Asks the Worker for a page of `demo`; the shard answers like Pages: 304 on its own ETag. */
-async function ask({ vars = {}, path = '/', headers = {}, html = PAGE, type = 'text/html; charset=utf-8', method = 'GET', status = 200 } = {}) {
+async function ask({ vars = {}, path = '/', headers = {}, html = PAGE, type = 'text/html; charset=utf-8', method = 'GET', status = 200, policy } = {}) {
   const asked = [];
   const fetchFn = async (request) => {
     asked.push(request.headers);
     if (request.headers.get('If-None-Match')?.replace(/^W\//, '') === SHARD_ETAG) return new Response(null, { status: 304, headers: { ETag: SHARD_ETAG } });
-    return new Response(method === 'HEAD' ? null : html, { status, headers: { 'Content-Type': type, ETag: SHARD_ETAG, 'Content-Length': String(html.length) } });
+    return new Response(method === 'HEAD' ? null : html, { status, headers: { 'Content-Type': type, ETag: SHARD_ETAG, 'Content-Length': String(html.length), ...(policy && { 'Content-Security-Policy': policy }) } });
   };
   const response = await handleRequest(new Request(`https://demo.web-express.com.ar${path}`, { method, headers }), env(vars), { waitUntil() {} }, { fetchFn, cache });
   return { response, asked: asked[0], text: await response.text() };
@@ -53,6 +53,9 @@ test('files, frames inside the demo, fetched pieces, errors and unexpected pages
   await same({ headers: { 'Sec-Fetch-Dest': 'iframe', 'Sec-Fetch-Site': 'same-origin' } });
   await same({ html: '<p>a piece without a head</p>' });
   await same({ status: 500 });
+  await same({ policy: "default-src 'self'" });
+  await same({ html: PAGE.replace('<title>', '<meta http-equiv="Content-Security-Policy" content="script-src \'self\'"><title>') });
+  assert.ok(hasDemoNotice((await ask({ ...LISTED, policy: "frame-ancestors 'self'" })).text), 'a policy that lets it stand');
   const framed = await ask({ ...LISTED, headers: { 'Sec-Fetch-Dest': 'iframe', 'Sec-Fetch-Site': 'same-site' } });
   assert.ok(hasDemoNotice(framed.text), 'the dashboard shows the demo in a frame');
   assert.equal((await ask({ ...LISTED, method: 'HEAD' })).text, '');

@@ -456,8 +456,14 @@ Two comma-separated slug lists in `worker/wrangler.toml`, both empty by default:
 - `DEMO_NOTICE_ON`: recent demos built without the banner get it while their pages are delivered. No file, manifest or placement changes. A page that has it built in never gets a second one.
 - `DEMO_NOTICE_OFF`: demos whose client bought the site; a built-in banner is taken out. It wins over `ON`.
 
+`ON` holds only addresses whose published page was measured with nothing under the banner. Never a page that draws its whole body by script
+(old library, no ready-made HTML): it wipes the banner.
+
+When a site is sold (`factory outreach <id> sold` prints these steps): at our address, put its slug on `OFF`, take it off `ON`, deploy. At the client's own
+domain this Worker is not in the way: publish a build made with `demoNotice({ sold: true })`; a demo that only got the banner here has none in its files.
+
 Only whole HTML pages (GET, 200) are touched: not files, frames inside a demo or pieces fetched by a script. A page without
-`</head>`/`</body>` is delivered as it came. The page's ETag gets a mark, so a browser that kept the page from before a switch asks for it anew.
+`</head>`/`</body>`, or whose own security policy forbids inline style or script, is delivered as it came. The page's ETag gets a mark, so a browser that kept the page from before a switch asks for it anew.
 
 Switch on, off for one page, off for all: edit the lists, commit, then `pnpm exec wrangler deploy --config worker/wrangler.toml`
 (token as in "Rollout"). `pnpm exec wrangler rollback --config worker/wrangler.toml` brings the previous Worker back whole.

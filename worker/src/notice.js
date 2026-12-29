@@ -1,4 +1,4 @@
-import { NOTICE_VERSION, withDemoNotice, withoutDemoNotice } from './demoNotice.js';
+import { NOTICE_VERSION, forbidsInline, withDemoNotice, withoutDemoNotice } from './demoNotice.js';
 
 // The demo banner, put into a page while it is delivered: no file of a demo changes. Two lists in wrangler.toml, both empty by
 // default: DEMO_NOTICE_ON (recent demos built without it) and DEMO_NOTICE_OFF (sold: one built in is taken out).
@@ -48,6 +48,8 @@ export async function withNotice(request, response, mode) {
     return response;
   }
   if (response.status !== 200 || !/^text\/html/i.test(response.headers.get('Content-Type') ?? '')) return response;
+  // A policy of the demo's own that forbids the bar's style or script: no bar, or it would stand there without its look and its X.
+  if (mode === 'on' && forbidsInline(response.headers.get('Content-Security-Policy') ?? '')) return response;
   const html = await response.text();
   const headers = new Headers(response.headers);
   // The body is read and written anew: the edge packs it again for the visitor.

@@ -1,5 +1,5 @@
-// sha256 fda2503aa71ddfc28beb9d949465e40bec9394b5f6288674b6711a1ce53ef7ec of the lines after the next: factory-cli src/demo/skeleton/demo-notice.js, copied by its scripts/demo-notice-copy.mjs. Never edit here.
-export const NOTICE_VERSION = 'fda2503a';
+// sha256 8a188b8438346ca00c7eef8fe4f787a8c4dde8a9c61f54e8817cd09cfb9f64f8 of the lines after the next: factory-cli src/demo/skeleton/demo-notice.js, copied by its scripts/demo-notice-copy.mjs. Never edit here.
+export const NOTICE_VERSION = '8a188b84';
 // The banner of our demos: fixed at the bottom, one line on a computer, two on a phone. The only place for its text, look and
 // behaviour: a new demo builds it in (demoNotice() in vite.config.js, withDemoNotice(html) in any other build), and the hosting
 // Worker adds this very file to the recent demos on its list. No imports, plain strings: it runs in Node and in a Worker, and
@@ -35,10 +35,13 @@ a:focus-visible,button:focus-visible{outline:2px solid #d9bf87;outline-offset:-4
 // In the page, right after the bar. Without it the bar stands, only without the X.
 // - __demoNotice 'off': our tools that take pictures of the page itself (src/demo/draw-anyway.js).
 // - An older phone without declarative shadow roots gets the bar here.
-// - What the page itself keeps at the bottom (fixed, sticky to the bottom, or placed in a fixed frame) and says or does something
-//   goes up by the bar's height, with what stands right above it; captions hidden until their turn too, so none jumps later.
-//   Not what a script moves inside a frame. A move is measured: one that does not bring exactly that, or lays the thing over
-//   its neighbour or the page's top bar, is taken back.
+// - What the page itself keeps at the bottom and says or does something goes up by the bar's height, with what stands right above it:
+//   fixed, sticky, or anything inside a fixed or sticky frame as high as the screen. A frame that sticks to the top is judged by
+//   where it will be held, before it is seen, and hidden captions too, so nothing jumps later. Not what a script moves inside a frame.
+//   A move is measured: one that does not bring exactly that, or lays the thing over its neighbour or the page's top bar, is taken back.
+//   Text that hangs below the screen already goes up by that much more (at most 48 px).
+// - A frame that scrolls by itself (a menu) gets the room at its own end; a menu of text alone that is full gets it too, and scrolls.
+// - What appears later without a scroll or a click is found by watching for new elements and changed classes.
 // - Closed: kept for this visit (session storage). The room at the end goes once nobody looks at it, so no line jumps.
 const SCRIPT = `(()=>{
 const d=document,root=d.documentElement,bar=d.querySelector('${TAG}'),room=d.querySelector('${ROOM}'),KEY='${TAG}';
@@ -52,76 +55,118 @@ const gone=()=>{bar.remove();root.style.setProperty('--demo-notice','0px')};
 try{if(sessionStorage.getItem(KEY)){gone();room&&room.remove();return}}catch(e){}
 x.hidden=false;
 const CONTROLS='a[href],button,[role=button],input,select,textarea,summary',moved=new Map();
-let left=new WeakSet(),timer=0;
+let left=new WeakSet(),grows=new WeakSet(),timer=0;
 const box=(e)=>e.getBoundingClientRect(),hits=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
-const css=(e)=>getComputedStyle(e),small=(e)=>box(e).height<=innerHeight*.75;
+const css=(e)=>getComputedStyle(e),px=(v)=>parseFloat(v)||0,small=(e)=>box(e).height<=innerHeight*.75;
+const down=(r,by)=>({left:r.left,right:r.right,top:r.top+by,bottom:r.bottom+by});
 const says=(e)=>e.matches(CONTROLS)||[...e.childNodes].some((n)=>n.nodeType===3&&n.data.trim());
-const blockOf=(leaf)=>{
-  let inner=null,still=true;
+const toHeld=(f,c)=>{
+  if(c.position==='fixed'||c.bottom!=='auto')return 0;
+  const p=f.parentElement,own=css(p);
+  return box(p).height-px(own.paddingTop)-px(own.paddingBottom)-box(f).height>8?px(c.top)-box(f).top:null;
+};
+const placeOf=(leaf,loose)=>{
+  let inner=null,flow=null,still=true,scroller=null;
+  const way=[];
   for(let e=leaf;e&&e!==d.body&&e!==root;e=e.parentElement){
-    const c=css(e);
-    if(c.position==='fixed'||(c.position==='sticky'&&c.bottom!=='auto')){
-      const b=box(e);
-      return b.height&&small(e)?e:still?inner:null;
+    if(loose.has(e))break;
+    way.push(e);
+    const c=css(e),low=small(e);
+    if(!low&&/auto|scroll/.test(c.overflowY)&&e.scrollHeight>e.clientHeight+1)scroller=e;
+    const shift=c.position==='fixed'||c.position==='sticky'?toHeld(e,c):null;
+    if(shift!==null){
+      if(low&&box(e).height)return{b:e,shift,key:Math.abs(shift)>1?e:null};
+      if(scroller)return{pad:scroller};
+      const b=still?inner||flow:null;
+      return b&&{b,shift,key:c.position==='sticky'&&c.bottom==='auto'?e:null,full:e};
     }
-    if(c.position==='absolute'&&small(e)){inner=e;still=true}else if(c.transform!=='none')still=false;
+    if(low){if(c.position==='absolute'){inner=e;still=true}else flow=e}else if(c.transform!=='none')still=false;
   }
+  if(scroller&&root.scrollHeight<=innerHeight+60)return{pad:scroller};
+  for(const e of way)loose.add(e);
   return null;
 };
+const keep=(e)=>{const{translate,marginBottom,paddingBottom,overflowY}=e.style;moved.set(e,{translate,marginBottom,paddingBottom,overflowY})};
 const lift=(e,h)=>{
-  const s=e.style,was={translate:s.translate,marginBottom:s.marginBottom},transition=s.transition,own=css(e),top=box(e).top;
+  const s=e.style,transition=s.transition,own=css(e),top=box(e).top;
+  keep(e);
   s.setProperty('transition','none','important');
-  if(own.translate==='none')s.translate='0 -'+h+'px';else s.marginBottom=(parseFloat(own.marginBottom)||0)+h+'px';
+  if(own.translate==='none')s.translate='0 -'+h+'px';else s.marginBottom=px(own.marginBottom)+h+'px';
   const rose=Math.abs(top-h-box(e).top)<1.5;
   s.transition=transition;
-  moved.set(e,was);
   return rose;
 };
 const lower=(e)=>{Object.assign(e.style,moved.get(e));moved.delete(e)};
-const back=()=>{for(const e of[...moved.keys()])lower(e);left=new WeakSet()};
+const back=()=>{for(const e of[...moved.keys()])lower(e);left=new WeakSet();grows=new WeakSet()};
+const pad=(e,h)=>{
+  if(moved.has(e)||grows.has(e)||box(e).bottom<=innerHeight-h)return;
+  const high=box(e).height,own=css(e);
+  keep(e);
+  e.style.paddingBottom=px(own.paddingBottom)+h+'px';
+  if(!/auto|scroll/.test(own.overflowY)){
+    e.style.overflowY='auto';
+    if(e.scrollHeight<=e.clientHeight+1)e.style.overflowY=moved.get(e).overflowY;
+  }
+  if(Math.abs(box(e).height-high)>1){lower(e);grows.add(e)}
+};
 const clear=()=>{
   if(!bar.isConnected)return;
-  const me=box(bar),h=me.height,found=new Set(),above=[];
+  const me=box(bar),h=me.height,found=new Map(),above=[],loose=new Set();
   if(!h||innerHeight<200)return;
   for(const e of d.body.querySelectorAll('*')){
     if(e===bar||e===room||!says(e)||e.closest('script,style,noscript,dialog'))continue;
     const r=box(e);
-    if(!r.width||!r.height||r.top>=innerHeight||r.bottom<=0)continue;
-    const b=blockOf(e);
-    if(!b||moved.has(b)||left.has(b))continue;
-    if(box(b).bottom<=innerHeight*.4)above.push(box(b));else found.add(b);
+    if(!r.width||!r.height)continue;
+    const at=placeOf(e,loose);
+    if(!at)continue;
+    if(at.pad){pad(at.pad,h);continue}
+    if([...moved.keys()].some((m)=>m.contains(at.b))||left.has(at.b)||r.top+at.shift>=innerHeight||r.bottom+at.shift<=0)continue;
+    for(const m of[...moved.keys()])if(at.b.contains(m))lower(m);
+    const plain=css(at.b).transform==='none'&&css(e).transform==='none',by=h+(plain?Math.min(48,Math.max(0,Math.ceil(r.bottom+at.shift-innerHeight))):0);
+    const known=found.get(at.b);
+    if(known){known.by=Math.max(known.by,by);continue}
+    at.r=down(box(at.b),at.shift);at.by=by;
+    if(!at.key&&at.r.bottom<=innerHeight*.4)above.push(at.r);else found.set(at.b,at);
   }
-  const taken=[me],group=new Map();
+  const taken=[{r:me}],group=new Map();
   for(let again=true;again;){
     again=false;
-    for(const b of found){
-      const r=box(b);
-      if(group.has(b)||!taken.some((t)=>hits(r,t)))continue;
-      group.set(b,[...b.parentElement.children].filter((o)=>o!==b&&hits(box(o),r)));
-      taken.push({left:r.left,right:r.right,top:r.top-h,bottom:r.bottom-h});again=true;
+    for(const[b,at]of found){
+      const under=group.has(b)?[]:taken.filter((t)=>(t.r===me||t.key===at.key)&&hits(at.r,t.r));
+      if(!under.length)continue;
+      at.by=Math.max(at.by,...under.map((t)=>t.by||0));
+      const own=box(b);
+      group.set(b,[...b.parentElement.children].filter((o)=>o!==b&&hits(box(o),own)));
+      taken.push({r:down(at.r,-at.by),key:at.key,by:at.by});again=true;
     }
   }
-  const failed=[];
-  for(const b of group.keys())if(!lift(b,h))failed.push(b);
-  const bad=(b)=>{const r=box(b);return r.top<0||above.some((t)=>hits(r,t))||left.has(b)
+  const refused=[],refuse=(b)=>{lower(b);left.add(b);refused.push(found.get(b).full)};
+  const failed=[...group.keys()].filter((b)=>!lift(b,found.get(b).by));
+  const bad=(b)=>{const r=box(b),there=down(r,found.get(b).shift);return there.top<0||above.some((t)=>hits(there,t))
     ||[...b.parentElement.children].some((o)=>o!==b&&!moved.has(o)&&!group.get(b).includes(o)&&hits(box(o),r))};
-  for(const b of failed){lower(b);left.add(b)}
+  failed.forEach(refuse);
   for(let again=true;again;){
     again=false;
-    for(const b of group.keys())if(moved.has(b)&&bad(b)){lower(b);left.add(b);again=true}
+    for(const b of group.keys())if(moved.has(b)&&bad(b)){refuse(b);again=true}
   }
+  for(const f of new Set(refused))if(f&&css(f).position==='fixed'&&!f.querySelector('canvas,video,img'))pad(f,h);
 };
 const soon=(ms)=>{clearTimeout(timer);timer=setTimeout(()=>(window.requestIdleCallback||setTimeout)(clear),ms)};
+// Watched changes never push a look that is already due further away: a page that changes all the time would never get one.
+let due=0;
+const later=()=>{if(!due)due=setTimeout(()=>{due=0;clear()},600)};
+const watch=new MutationObserver((list)=>{if(list.some((m)=>m.type==='attributes'||[...m.addedNodes].some((n)=>n.nodeType===1)))later()});
+watch.observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','open']});
 const onScroll=()=>soon(200),onClick=()=>soon(400),onLoad=()=>soon(0);
 const onResize=()=>{back();soon(200)};
 const EVENTS=[['scroll',onScroll],['click',onClick],['resize',onResize],['load',onLoad]];
-for(const[name,fn]of EVENTS)addEventListener(name,fn,{passive:true});
+for(const[name,fn]of EVENTS)addEventListener(name,fn,{passive:true,capture:true});
 requestAnimationFrame(clear);
 const dropRoom=()=>{if(scrollY+innerHeight<=root.scrollHeight-room.offsetHeight){removeEventListener('scroll',dropRoom);room.remove()}};
 x.addEventListener('click',()=>{
   try{sessionStorage.setItem(KEY,'closed')}catch(e){}
-  clearTimeout(timer);
-  for(const[name,fn]of EVENTS)removeEventListener(name,fn);
+  clearTimeout(timer);clearTimeout(due);watch.disconnect();
+  for(const[name,fn]of EVENTS)removeEventListener(name,fn,{capture:true});
   if(room)room.style.height=room.offsetHeight+'px';
   back();gone();
   if(room){addEventListener('scroll',dropRoom,{passive:true});dropRoom()}
@@ -136,11 +181,22 @@ export const NOTICE_BODY = `<${ROOM} aria-hidden="true"></${ROOM}><${TAG} data-d
 /** Whether a page already carries the banner: it never gets a second one. */
 export const hasDemoNotice = (html) => html.includes(`<${TAG}`);
 
-/** The page with the banner; unchanged when it has one. A page without a closing head or body is an error, never a silent miss. */
+/** Whether a content security policy stops the bar's own style or script: half a banner (no look, no X) is worse than none. */
+export const forbidsInline = (policies) => policies.split(',').some((policy) => {
+  const rules = Object.fromEntries(policy.split(';').map((rule) => rule.trim().split(/\s+/)).filter(([name]) => name).map(([name, ...values]) => [name.toLowerCase(), values.join(' ')]));
+  return ['script-src', 'style-src'].some((name) => {
+    const rule = rules[`${name}-elem`] ?? rules[name] ?? rules['default-src'];
+    return rule !== undefined && (!rule.includes("'unsafe-inline'") || /'(nonce|sha\d+)-|'strict-dynamic'/.test(rule));
+  });
+});
+const policiesIn = (html) => [...html.matchAll(/<meta\b[^>]*http-equiv=["']?content-security-policy["']?[^>]*>/gi)].map(([tag]) => /\bcontent="([^"]*)"|\bcontent='([^']*)'/i.exec(tag)).map((found) => found?.[1] ?? found?.[2] ?? '');
+
+/** The page with the banner; unchanged when it has one. A page that cannot carry it is an error, never a silent miss. */
 export function withDemoNotice(html) {
   if (hasDemoNotice(html)) return html;
   const body = html.lastIndexOf('</body>');
   if (!html.includes('</head>') || body < 0) throw new Error('demo-notice: the page needs </head> and </body>');
+  if (policiesIn(html).some(forbidsInline)) throw new Error('demo-notice: the page\'s content security policy forbids inline style or script');
   const ended = `${html.slice(0, body)}${NOTICE_BODY}\n${html.slice(body)}`;
   return ended.replace('</head>', () => `${NOTICE_HEAD}\n</head>`);
 }
