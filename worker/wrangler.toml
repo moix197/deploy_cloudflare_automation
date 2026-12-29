@@ -16,7 +16,7 @@ DEMO_BASE_DOMAIN = "web-express.com.ar"
 PASSTHROUGH_SUBDOMAINS = "www,zmail._domainkey,lib"
 # The demo banner (src/notice.js), comma-separated slugs; redeploy the Worker after a change.
 # ON: recent demos built without it get it while they are delivered. OFF: sold ones, a built-in banner is taken out.
-DEMO_NOTICE_ON = ""
+DEMO_NOTICE_ON = "acruxdestinations,agromaria,alfredopugliese,anuncar,delta-artesanias,audifan-audio,buschi-grafica,elbohemio,metalurgica-capurelli,chromex-pilas,compresores-fran,dermoplastica,dolz-hermanos,doctor-katz,el-salvador-del-hogar,sella-dorr,elzapatero,emag-bombas,fundicion-eme,eximtrade,fey-fe,fix-tools,frenos-rombo,gammalife,gonzalez-orfebre,guiner,heladerassarille-por-dentro,juguetes-rasti,lafachada,lasvioletas,littleapple,pignataro,luciopizzaypasta-a-la-piedra,mandatariadelplata,mandataria-del-plata,map-nautica,maquinarias-sudeste,matronatacion,fridman,mundo-textil,nautivela-velas,nelson-ventilacion,neris-tornillos,studio-galilei,optica-tribunales,relet-cables,solutek-energia,talleres-ferrero,tarrab,tecno-serv,toberas-y-sprinklers,todotoldo,unimosarp,velas-varela,vet-tao,visione,zagas-vending"
 DEMO_NOTICE_OFF = ""
 
 # Secrets (never in this file): VISIT_SALT (visit tracking off without it) and
