@@ -1,13 +1,13 @@
-// sha256 f32f289e30a2d70ef18de0700449409a189c6b090151db4387056982c063f825 of the lines after the next: factory-cli src/demo/skeleton/demo-notice.js, copied by its scripts/demo-notice-copy.mjs. Never edit here.
-export const NOTICE_VERSION = 'f32f289e';
+// sha256 056b915bbefeae6db84c6a6d42464d67b4749a089a110cf9fc896674f9e6f39b of the lines after the next: factory-cli src/demo/skeleton/demo-notice.js, copied by its scripts/demo-notice-copy.mjs. Never edit here.
+export const NOTICE_VERSION = '056b915b';
 // The banner of our demos: fixed at the bottom, one line on a computer, two on a phone. The only place for its text, look and
 // behaviour: a new demo builds it in (demoNotice() in vite.config.js, withDemoNotice(html) in any other build), and the hosting
 // Worker adds this very file to the recent demos on its list. No imports, plain strings: it runs in Node and in a Worker, and
 // their bundlers cannot change what the page gets. Rules: .ai/pipeline/demo-notice.md
 
-const TEXT = 'Este sitio es una demostración: puede tener errores y se adapta a lo que tu negocio necesite.';
+const TEXT = 'Este sitio es una demostración: puede tener errores y se puede modificar todo lo que necesites.';
 /** The same sentence in the room a phone has. */
-const TEXT_PHONE = 'Demo: puede tener errores y se adapta a tu negocio.';
+const TEXT_PHONE = 'Demo: puede tener errores y se puede modificar a tu gusto.';
 const SITE = 'https://web-express.com.ar';
 
 /** The bar's height; a page's own fixed things may use it: bottom: calc(1rem + var(--demo-notice, 0px)). */
