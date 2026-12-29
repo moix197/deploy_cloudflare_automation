@@ -1,5 +1,5 @@
-// sha256 8a188b8438346ca00c7eef8fe4f787a8c4dde8a9c61f54e8817cd09cfb9f64f8 of the lines after the next: factory-cli src/demo/skeleton/demo-notice.js, copied by its scripts/demo-notice-copy.mjs. Never edit here.
-export const NOTICE_VERSION = '8a188b84';
+// sha256 f32f289e30a2d70ef18de0700449409a189c6b090151db4387056982c063f825 of the lines after the next: factory-cli src/demo/skeleton/demo-notice.js, copied by its scripts/demo-notice-copy.mjs. Never edit here.
+export const NOTICE_VERSION = 'f32f289e';
 // The banner of our demos: fixed at the bottom, one line on a computer, two on a phone. The only place for its text, look and
 // behaviour: a new demo builds it in (demoNotice() in vite.config.js, withDemoNotice(html) in any other build), and the hosting
 // Worker adds this very file to the recent demos on its list. No imports, plain strings: it runs in Node and in a Worker, and
@@ -41,7 +41,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #d9bf87;outline-offset:-4
 //   A move is measured: one that does not bring exactly that, or lays the thing over its neighbour or the page's top bar, is taken back.
 //   Text that hangs below the screen already goes up by that much more (at most 48 px).
 // - A frame that scrolls by itself (a menu) gets the room at its own end; a menu of text alone that is full gets it too, and scrolls.
-// - What appears later without a scroll or a click is found by watching for new elements and changed classes.
+// - It looks only when the page has stood still for 200 ms, never while it moves. The whole page is read once, and again after `load`
+//   and a new size; every other look reads the few texts and controls that stand in a held frame or have no box yet, and what is
+//   inside an element that came or changed its class since.
 // - Closed: kept for this visit (session storage). The room at the end goes once nobody looks at it, so no line jumps.
 const SCRIPT = `(()=>{
 const d=document,root=d.documentElement,bar=d.querySelector('${TAG}'),room=d.querySelector('${ROOM}'),KEY='${TAG}';
@@ -55,11 +57,11 @@ const gone=()=>{bar.remove();root.style.setProperty('--demo-notice','0px')};
 try{if(sessionStorage.getItem(KEY)){gone();room&&room.remove();return}}catch(e){}
 x.hidden=false;
 const CONTROLS='a[href],button,[role=button],input,select,textarea,summary',moved=new Map();
-let left=new WeakSet(),grows=new WeakSet(),timer=0;
+let left=new WeakSet(),grows=new WeakSet(),known=new Set(),changed=new Set([d.body]),timer=0,moving=0;
 const box=(e)=>e.getBoundingClientRect(),hits=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
 const css=(e)=>getComputedStyle(e),px=(v)=>parseFloat(v)||0,small=(e)=>box(e).height<=innerHeight*.75;
 const down=(r,by)=>({left:r.left,right:r.right,top:r.top+by,bottom:r.bottom+by});
-const says=(e)=>e.matches(CONTROLS)||[...e.childNodes].some((n)=>n.nodeType===3&&n.data.trim());
+const says=(e)=>e!==bar&&e!==room&&(e.matches(CONTROLS)||[...e.childNodes].some((n)=>n.nodeType===3&&n.data.trim()))&&!e.closest('script,style,noscript,dialog');
 const toHeld=(f,c)=>{
   if(c.position==='fixed'||c.bottom!=='auto')return 0;
   const p=f.parentElement,own=css(p);
@@ -78,7 +80,7 @@ const placeOf=(leaf,loose)=>{
       if(low&&box(e).height)return{b:e,shift,key:Math.abs(shift)>1?e:null};
       if(scroller)return{pad:scroller};
       const b=still?inner||flow:null;
-      return b&&{b,shift,key:c.position==='sticky'&&c.bottom==='auto'?e:null,full:e};
+      return{b,shift,key:c.position==='sticky'&&c.bottom==='auto'?e:null,full:e};
     }
     if(low){if(c.position==='absolute'){inner=e;still=true}else flow=e}else if(c.transform!=='none')still=false;
   }
@@ -113,18 +115,18 @@ const clear=()=>{
   if(!bar.isConnected)return;
   const me=box(bar),h=me.height,found=new Map(),above=[],loose=new Set();
   if(!h||innerHeight<200)return;
-  for(const e of d.body.querySelectorAll('*')){
-    if(e===bar||e===room||!says(e)||e.closest('script,style,noscript,dialog'))continue;
+  for(const e of known){
+    if(!e.isConnected){known.delete(e);continue}
     const r=box(e);
     if(!r.width||!r.height)continue;
     const at=placeOf(e,loose);
-    if(!at)continue;
+    if(!at){known.delete(e);continue}
     if(at.pad){pad(at.pad,h);continue}
-    if([...moved.keys()].some((m)=>m.contains(at.b))||left.has(at.b)||r.top+at.shift>=innerHeight||r.bottom+at.shift<=0)continue;
+    if(!at.b||[...moved.keys()].some((m)=>m.contains(at.b))||left.has(at.b)||r.top+at.shift>=innerHeight||r.bottom+at.shift<=0)continue;
     for(const m of[...moved.keys()])if(at.b.contains(m))lower(m);
     const plain=css(at.b).transform==='none'&&css(e).transform==='none',by=h+(plain?Math.min(48,Math.max(0,Math.ceil(r.bottom+at.shift-innerHeight))):0);
-    const known=found.get(at.b);
-    if(known){known.by=Math.max(known.by,by);continue}
+    const twin=found.get(at.b);
+    if(twin){twin.by=Math.max(twin.by,by);continue}
     at.r=down(box(at.b),at.shift);at.by=by;
     if(!at.key&&at.r.bottom<=innerHeight*.4)above.push(at.r);else found.set(at.b,at);
   }
@@ -151,21 +153,38 @@ const clear=()=>{
   }
   for(const f of new Set(refused))if(f&&css(f).position==='fixed'&&!f.querySelector('canvas,video,img'))pad(f,h);
 };
-const soon=(ms)=>{clearTimeout(timer);timer=setTimeout(()=>(window.requestIdleCallback||setTimeout)(clear),ms)};
-// Watched changes never push a look that is already due further away: a page that changes all the time would never get one.
-let due=0;
-const later=()=>{if(!due)due=setTimeout(()=>{due=0;clear()},600)};
-const watch=new MutationObserver((list)=>{if(list.some((m)=>m.type==='attributes'||[...m.addedNodes].some((n)=>n.nodeType===1)))later()});
+const look=()=>{
+  for(const top of changed)if(top.isConnected)for(const e of[top,...top.querySelectorAll('*')])if(says(e))known.add(e);
+  changed.clear();
+  clear();
+};
+// One timer: a page that changes all the time does not push the look away, one that moves does.
+const soon=(ms)=>{if(!timer)timer=setTimeout(()=>{
+  timer=0;
+  const wait=moving+200-performance.now();
+  if(wait>0)soon(wait);else(window.requestIdleCallback||setTimeout)(look);
+},ms)};
+const watch=new MutationObserver((list)=>{
+  for(const m of list){
+    if(m.type==='attributes'){if(m.target!==d.body)changed.add(m.target);soon(400)}
+    else for(const n of m.addedNodes)if(n.nodeType===1&&n!==bar&&n!==room){changed.add(n);soon(400)}
+  }
+});
 watch.observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','open']});
-const onScroll=()=>soon(200),onClick=()=>soon(400),onLoad=()=>soon(0);
-const onResize=()=>{back();soon(200)};
+const onScroll=()=>{moving=performance.now();soon(200)},onClick=()=>setTimeout(soon,400,0),onLoad=()=>{changed.add(d.body);soon(0)};
+// A phone's address bar comes and goes while one scrolls: that is no new layout, and nothing may drop and rise again for it.
+let wide=innerWidth,high=innerHeight;
+const onResize=()=>{
+  if(innerWidth!==wide||Math.abs(innerHeight-high)>120){wide=innerWidth;high=innerHeight;back();changed.add(d.body)}
+  soon(200);
+};
 const EVENTS=[['scroll',onScroll],['click',onClick],['resize',onResize],['load',onLoad]];
 for(const[name,fn]of EVENTS)addEventListener(name,fn,{passive:true,capture:true});
-requestAnimationFrame(clear);
+requestAnimationFrame(look);
 const dropRoom=()=>{if(scrollY+innerHeight<=root.scrollHeight-room.offsetHeight){removeEventListener('scroll',dropRoom);room.remove()}};
 x.addEventListener('click',()=>{
   try{sessionStorage.setItem(KEY,'closed')}catch(e){}
-  clearTimeout(timer);clearTimeout(due);watch.disconnect();
+  clearTimeout(timer);watch.disconnect();
   for(const[name,fn]of EVENTS)removeEventListener(name,fn,{capture:true});
   if(room)room.style.height=room.offsetHeight+'px';
   back();gone();
