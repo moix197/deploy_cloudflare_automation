@@ -1,5 +1,5 @@
-// sha256 6e10a2c02f3c5e35d6c309026f965eb5067e989fdc8bd1eec07ae2ff278c5265 of the lines after the next: factory-cli src/demo/skeleton/demo-notice.js, copied by its scripts/demo-notice-copy.mjs. Never edit here.
-export const NOTICE_VERSION = '6e10a2c0';
+// sha256 3979e81851f6c87102c1ce04a701b86bc2f4ba3a0f115ee853b8b81677c22cd9 of the lines after the next: factory-cli src/demo/skeleton/demo-notice.js, copied by its scripts/demo-notice-copy.mjs. Never edit here.
+export const NOTICE_VERSION = '3979e818';
 // The banner of our demos: fixed at the bottom, one line on a computer, two on a phone. The only place for its text, look and
 // behaviour: a new demo builds it in (demoNotice() in vite.config.js, withDemoNotice(html) in any other build), and the hosting
 // Worker adds this very file to the recent demos on its list. No imports, plain strings: it runs in Node and in a Worker, and
@@ -20,7 +20,7 @@ const LOGO = '<svg viewBox="298 184 514 526" width="17" height="17" aria-hidden=
 // In a shadow root, so neither side's rules reach the other. The bar has its own ground: readable on any page. Only the link
 // and the button take clicks. `!important` on the host: a page's `*` or `body > *` rule would win otherwise.
 const STYLE = `:host{all:initial!important;position:fixed!important;inset:auto 0 0!important;z-index:2147483000!important;display:block!important;height:${HEIGHT}!important;pointer-events:none!important;contain:layout style}
-.bar{box-sizing:border-box;height:100%;display:flex;align-items:center;justify-content:center;gap:20px;padding:0 max(56px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(56px,env(safe-area-inset-left,0px));background:#14161a;color:#ebe9e4;border-top:1px solid #3a3d44;font:400 13px/16px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.bar{box-sizing:border-box;height:100%;display:none;align-items:center;justify-content:center;gap:20px;padding:0 max(56px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(56px,env(safe-area-inset-left,0px));background:#14161a;color:#ebe9e4;border-top:1px solid #3a3d44;font:400 13px/16px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 p{margin:0}
 .phone{display:none}
 a{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 6px;color:#fff;font-weight:600;text-decoration:none;white-space:nowrap;pointer-events:auto}
@@ -34,6 +34,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #d9bf87;outline-offset:-4
 @media (max-width:411px){.more{display:none}}
 @media (max-width:389px){.bar{gap:4px;padding-left:max(8px,env(safe-area-inset-left,0px))}a{gap:3px;padding:0}a svg{width:13px}.by{font-size:11px}}
 @media print{:host{display:none!important}}`;
+// The last thing in the bar. On a slow line the page can arrive cut inside the sentence, and the browser draws what it has: the
+// centred line then widened in view. So the bar is drawn only once all of it is there.
+const WHOLE = '<style>.bar{display:flex}</style>';
 
 // In the page, right after the bar. Without it the bar stands, only without the X.
 // - __demoNotice 'off': our tools that take pictures of the page itself (src/demo/draw-anyway.js).
@@ -198,7 +201,7 @@ x.addEventListener('click',()=>{
 /** What stands in the head: the height, for the page's own fixed things, and the room at the end of the page. */
 export const NOTICE_HEAD = `<style data-demo-notice>:root{--demo-notice:${HEIGHT}}${ROOM}{display:block;height:var(--demo-notice);pointer-events:none}@media print{${ROOM}{display:none}}</style>`;
 /** What stands at the end of the body: the room, the bar and its script. */
-export const NOTICE_BODY = `<${ROOM} aria-hidden="true"></${ROOM}><${TAG} data-demo-notice role="complementary" aria-label="Aviso: sitio de demostración" lang="es-AR"><template shadowrootmode="open"><style>${STYLE}</style><div class="bar"><p><span class="wide">${TEXT}</span><span class="phone">${TEXT_PHONE}</span></p><a href="${SITE}" target="_blank" rel="noopener" aria-label="Hecho por Web Express (se abre en una pestaña nueva)"><span class="by">Hecho por</span>${LOGO}<span>Web Express</span></a><button type="button" hidden aria-label="Cerrar aviso"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></template></${TAG}><script data-demo-notice>${SCRIPT}</script>`;
+export const NOTICE_BODY = `<${ROOM} aria-hidden="true"></${ROOM}><${TAG} data-demo-notice role="complementary" aria-label="Aviso: sitio de demostración" lang="es-AR"><template shadowrootmode="open"><style>${STYLE}</style><div class="bar"><p><span class="wide">${TEXT}</span><span class="phone">${TEXT_PHONE}</span></p><a href="${SITE}" target="_blank" rel="noopener" aria-label="Hecho por Web Express (se abre en una pestaña nueva)"><span class="by">Hecho por</span>${LOGO}<span>Web Express</span></a><button type="button" hidden aria-label="Cerrar aviso"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>${WHOLE}</template></${TAG}><script data-demo-notice>${SCRIPT}</script>`;
 
 /** Whether a page already carries the banner: it never gets a second one. */
 export const hasDemoNotice = (html) => html.includes(`<${TAG}`);

@@ -73,3 +73,12 @@ test('a page a browser kept is asked for anew after a switch, and only then', as
   const file = await ask({ ...LISTED, path: '/a.webp', headers: { 'If-None-Match': SHARD_ETAG } });
   assert.deepEqual([file.response.status, file.response.headers.get('ETag')], [304, SHARD_ETAG], 'files stay kept');
 });
+
+test('the bar is drawn only once all of it has arrived: a page cut inside the sentence shows no half line that widens', () => {
+  const bar = /<template shadowrootmode="open">([\s\S]*)<\/template>/.exec(withDemoNotice(PAGE))[1];
+  const shownBy = (part) => [...part.matchAll(/<style>([\s\S]*?)<\/style>/g)].flatMap(([, css]) => [...css.matchAll(/(?:^|[\n}])\.bar\{[^}]*?display:(\w+)/g)]).at(-1)?.[1];
+  const end = bar.indexOf('</div>') + '</div>'.length;
+  assert.ok(bar.indexOf('Este sitio') > 0 && bar.indexOf('</button>') < end, 'sentence, link and X stand in it');
+  for (let cut = bar.indexOf('<div class="bar">'); cut <= end; cut += 1) assert.equal(shownBy(bar.slice(0, cut)), 'none', `cut at ${bar.slice(cut - 20, cut)}`);
+  assert.equal(shownBy(bar), 'flex');
+});
